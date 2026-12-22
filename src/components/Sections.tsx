@@ -62,7 +62,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
   );
 }
 
-/* ───────────────────────── Regions marquees ───────────────────────── */
+/* ───────────────────────── Regions marquee ───────────────────────── */
 export function RegionsMarquee() {
   const items = [...regions, ...regions];
   return (
