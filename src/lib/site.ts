@@ -7,7 +7,11 @@ export const site = {
   tagline: "Building hope. Creating lasting impact.",
   description:
     "Hafsa Foundation builds water wells, mosques and schools, and runs medical camps and food drives in underserved communities across Pakistan — with full documentation and official handover of every project.",
-  url: "https://www.example.org", // TODO: replace with your real domain
+  // Set NEXT_PUBLIC_SITE_URL in your hosting settings (e.g. https://www.hafsafoundation.org).
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.example.org").replace(/\/$/, ""),
+  // Short description for search results (keep under ~160 characters).
+  seoDescription:
+    "Hafsa Foundation builds water wells, mosques and schools and runs medical camps across Pakistan. Give Sadaqah or Zakat with full transparency.",
   email: "info@example.org",
   phone: "+92 300 0000000",
   whatsapp: "923000000000", // international format, digits only
@@ -21,16 +25,36 @@ export const site = {
   },
 };
 
-export const whatsappLink = (text = "Assalam-o-Alaikum! I would like to start a charity project.") =>
-  `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
+// Payment accounts shown on the donate page and in the footer.
+// TODO: replace every value below with your organisation's real account details.
+export const donation = {
+  bank: {
+    bankName: "Meezan Bank Limited",
+    accountTitle: "Hafsa Foundation",
+    accountNumber: "0000-0000000000",
+    iban: "PK00MEZN0000000000000000",
+    branch: "Blue Area Branch, Islamabad",
+    swift: "MEZNPKKA",
+  },
+  jazzcash: {
+    accountTitle: "Hafsa Foundation",
+    number: "0300 0000000",
+  },
+  presets: [2500, 5000, 10000, 25000],
+  minimum: 100,
+};
+
+export const whatsappLink = (
+  text = "Assalam-o-Alaikum! I would like to start a charity project.",
+) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Programs", href: "#programs" },
-  { label: "How We Work", href: "#process" },
-  { label: "Projects", href: "#projects" },
-  { label: "Contact", href: "#contact" },
+  { label: "Home", href: "/#home" },
+  { label: "Projects", href: "/#projects" },
+  { label: "About", href: "/#about" },
+  { label: "Programs", href: "/#programs" },
+  { label: "How We Work", href: "/#process" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export const regions = [
@@ -53,7 +77,13 @@ export const stats = [
   { value: 320000, suffix: "+", label: "People reached" },
 ];
 
-export type ProgramIcon = "droplets" | "landmark" | "school" | "stethoscope" | "wheat" | "heart";
+export type ProgramIcon =
+  | "droplets"
+  | "landmark"
+  | "school"
+  | "stethoscope"
+  | "wheat"
+  | "heart";
 
 export const programs: {
   icon: ProgramIcon;

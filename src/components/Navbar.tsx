@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { navLinks, site, whatsappLink } from "@/lib/site";
+import { navLinks, site } from "@/lib/site";
 import { Logo } from "./Logo";
 
 export function Navbar() {
@@ -28,12 +29,12 @@ export function Navbar() {
             : "border border-transparent bg-transparent"
         }`}
       >
-        <a href="#home" className="flex items-center gap-2.5" aria-label={`${site.name} home`}>
+        <Link href="/" className="flex items-center gap-2.5" aria-label={`${site.name} home`}>
           <Logo className="h-9 w-9" />
           <span className="font-display text-lg font-semibold tracking-tight text-brand-800">
             {site.shortName}
           </span>
-        </a>
+        </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
           {navLinks.map((l) => (
@@ -50,14 +51,12 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <a
-            href={whatsappLink("Assalam-o-Alaikum! I would like to donate.")}
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            href="/donate"
             className="hidden rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700 sm:inline-flex"
           >
             Donate now
-          </a>
+          </Link>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
@@ -99,14 +98,12 @@ export function Navbar() {
                 </motion.li>
               ))}
             </ul>
-            <a
-              href={whatsappLink("Assalam-o-Alaikum! I would like to donate.")}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/donate"
               className="mt-2 block rounded-xl bg-brand-600 px-4 py-3 text-center font-semibold text-white"
             >
               Donate now
-            </a>
+            </Link>
           </motion.div>
         )}
       </AnimatePresence>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -367,6 +368,13 @@ export function CallToAction() {
           </p>
           <DoodleArrow className="absolute bottom-16 left-[8%] hidden h-20 w-28 text-brand-500 md:block lg:left-[14%]" />
           <div className="relative mt-9 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/donate"
+              className="group inline-flex items-center gap-2 rounded-full bg-gold-400 px-7 py-4 font-semibold text-brand-900 shadow-xl shadow-gold-400/30 transition-all hover:-translate-y-0.5 hover:bg-gold-300"
+            >
+              Donate online
+              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+            </Link>
             <a
               href={whatsappLink()}
               target="_blank"

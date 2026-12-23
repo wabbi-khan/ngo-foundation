@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, Building2, Clock, Heart, Mail, MapPin, Phone, Wallet } from "lucide-react";
-import { navLinks, programs, site, whatsappLink } from "@/lib/site";
+import { donation, navLinks, programs, site, whatsappLink } from "@/lib/site";
 import { FloatingShapes, Particles } from "./effects";
 import { FooterWordmark } from "./FooterWordmark";
 import { Logo } from "./Logo";
@@ -28,10 +28,9 @@ const socials = [
   },
 ];
 
-// Placeholder donation channels — replace with your real account details.
 const donationMethods = [
-  { icon: Building2, title: "Bank transfer", text: "Meezan Bank · A/C 0000-0000000" },
-  { icon: Wallet, title: "JazzCash / Easypaisa", text: site.phone },
+  { icon: Building2, title: "Bank transfer", text: `${donation.bank.bankName} · ${donation.bank.accountNumber}` },
+  { icon: Wallet, title: "JazzCash", text: donation.jazzcash.number },
 ];
 
 function ColTitle({ children }: { children: React.ReactNode }) {
@@ -194,7 +193,7 @@ export function Footer() {
               Made with <Heart size={13} className="animate-pulse fill-rose-500 text-rose-500" /> for
               Pakistan
             </p>
-            <a href="#home" className="group inline-flex items-center gap-1.5 font-medium text-brand-700">
+            <a href="#top" className="group inline-flex items-center gap-1.5 font-medium text-brand-700">
               Back to top
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-ink/10 transition-transform duration-300 group-hover:-translate-y-1">
                 <ArrowUpRight size={14} className="-rotate-45" />

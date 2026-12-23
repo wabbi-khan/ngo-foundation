@@ -12,38 +12,17 @@ import {
   Stats,
   WhyUs,
 } from "@/components/Sections";
-import { programs, site } from "@/lib/site";
+import { JsonLd, webPageSchema } from "@/lib/seo";
+import { site } from "@/lib/site";
 
 const CREAM = "#fbf8f1";
 const WHITE = "#ffffff";
 const GREEN = "#08452d";
 
-// Structured data helps Google show rich results for the organisation.
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "NGO",
-  name: site.name,
-  url: site.url,
-  description: site.description,
-  email: site.email,
-  telephone: site.phone,
-  areaServed: { "@type": "Country", name: "Pakistan" },
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address,
-    addressCountry: "PK",
-  },
-  sameAs: Object.values(site.social),
-  knowsAbout: programs.map((p) => p.title),
-};
-
 export default function Home() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={webPageSchema("/", `${site.name} | Water Wells, Mosques & Schools in Pakistan`, site.seoDescription)} />
       <Navbar />
       <main>
         <Hero />
