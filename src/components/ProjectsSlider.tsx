@@ -19,7 +19,9 @@ import {
   Wheat,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useI18n } from "@/i18n/client";
 import { projects, whatsappLink, type ProgramIcon } from "@/lib/site";
+import { Arrow } from "./Arrow";
 import { Pattern } from "./Pattern";
 
 const icons: Record<ProgramIcon, typeof Droplets> = {
@@ -39,6 +41,8 @@ export function ProjectsSlider() {
   const distance = useMotionValue(0);
   const [height, setHeight] = useState<string>("320vh");
   const [active, setActive] = useState(0);
+  const { t, rtl } = useI18n();
+  const pt = t.projects;
 
   // Measure how far the track needs to travel; the section is made exactly
   // that much taller than the viewport so vertical scroll maps 1:1 to sideways movement.
@@ -65,7 +69,8 @@ export function ProjectsSlider() {
     offset: ["start start", "end end"],
   });
   const smooth = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.4 });
-  const x = useTransform([smooth, distance], ([p, d]: number[]) => -p * d);
+  // In Arabic the cards start on the right, so the track moves the other way.
+  const x = useTransform([smooth, distance], ([p, d]: number[]) => (rtl ? p * d : -p * d));
   const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
 
   useMotionValueEvent(scrollYProgress, "change", (p) =>
@@ -81,7 +86,7 @@ export function ProjectsSlider() {
       className="relative bg-white"
     >
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden pb-8 pt-24 sm:pt-28">
-        <Pattern className="pointer-events-none absolute -right-48 top-1/2 h-[700px] w-[700px] -translate-y-1/2 text-brand-700/[0.04]" />
+        <Pattern className="pointer-events-none absolute -end-48 top-1/2 h-[700px] w-[700px] -translate-y-1/2 text-brand-700/[0.04]" />
 
         {/* Heading row */}
         <div className="relative mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-6 px-5">
@@ -93,15 +98,15 @@ export function ProjectsSlider() {
           >
             <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">
               <span className="h-px w-8 bg-brand-400" />
-              Recent projects
+              {pt.eyebrow}
             </p>
             <h2
               id="projects-title"
-              className="mt-3 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:text-6xl"
+              className="mt-3 max-w-2xl font-display text-4xl font-bold leading-[1.05] tracking-[-0.035em] sm:text-5xl lg:text-6xl rtl:leading-[1.3]"
             >
-              Real projects, real places,{" "}
+              {pt.titleBefore}{" "}
               <span className="font-serif font-medium italic tracking-[-0.01em] text-brand-600">
-                real change
+                {pt.titleAccent}
               </span>
             </h2>
           </motion.div>
@@ -121,7 +126,7 @@ export function ProjectsSlider() {
             <div className="h-1 w-28 overflow-hidden rounded-full bg-brand-100 sm:w-40">
               <motion.div
                 style={{ width: bar }}
-                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-gold-400"
+                className="h-full rounded-full bg-gradient-to-r from-brand-500 to-gold-400 rtl:bg-gradient-to-l"
               />
             </div>
           </div>
@@ -131,13 +136,14 @@ export function ProjectsSlider() {
         <motion.div
           ref={trackRef}
           style={{ x }}
-          className="relative mt-10 flex w-max gap-6 pl-5 pr-5 will-change-transform sm:mt-12 xl:pl-[calc((100vw-72rem)/2+1.25rem)] xl:pr-[calc((100vw-72rem)/2+1.25rem)]"
+          className="relative mt-10 flex w-max gap-6 px-5 will-change-transform sm:mt-12 xl:px-[calc((100vw-72rem)/2+1.25rem)]"
         >
           {projects.map((p, i) => {
             const Icon = icons[p.icon];
+            const text = pt.items[i];
             return (
               <motion.article
-                key={p.title}
+                key={i}
                 initial={{ opacity: 0, y: 60 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -151,32 +157,32 @@ export function ProjectsSlider() {
                   <div className="absolute inset-0 flex items-center justify-center transition-transform duration-700 ease-out group-hover:scale-110">
                     <Icon size={96} strokeWidth={0.9} className="text-brand-700/40" />
                   </div>
-                  <Pattern className="absolute -bottom-20 -right-20 h-64 w-64 text-brand-800/10 transition-transform duration-[1.5s] group-hover:rotate-45" />
+                  <Pattern className="absolute -bottom-20 -end-20 h-64 w-64 text-brand-800/10 transition-transform duration-[1.5s] group-hover:rotate-45" />
                   <span
-                    className={`absolute left-5 top-5 rounded-full px-3 py-1 text-xs font-semibold ${
-                      p.status === "Completed"
+                    className={`absolute start-5 top-5 rounded-full px-3 py-1 text-xs font-semibold ${
+                      p.status === "completed"
                         ? "bg-brand-600 text-white"
                         : "bg-gold-400 text-brand-900"
                     }`}
                   >
-                    {p.status}
+                    {pt.status[p.status]}
                   </span>
-                  <span className="absolute right-5 top-5 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-ink backdrop-blur">
+                  <span className="absolute end-5 top-5 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-ink backdrop-blur">
                     {p.year}
                   </span>
-                  <span className="absolute bottom-4 left-5 font-display text-6xl font-bold text-white/70">
+                  <span className="absolute bottom-4 start-5 font-display text-6xl font-bold text-white/70">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 </div>
                 <div className="p-6 sm:p-7">
                   <p className="flex items-center gap-1.5 text-sm text-muted">
-                    <MapPin size={15} className="text-brand-500" /> {p.location}
+                    <MapPin size={15} className="text-brand-500" /> {text.location}
                   </p>
-                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">{p.title}</h3>
+                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">{text.title}</h3>
                   <div className="mt-4 flex items-center justify-between gap-4 border-t border-ink/5 pt-4">
-                    <p className="text-sm font-medium text-brand-700">{p.impact}</p>
+                    <p className="text-sm font-medium text-brand-700">{text.impact}</p>
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-ink/10 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600">
-                      <ArrowRight size={17} className="transition-transform duration-300 group-hover:-rotate-45" />
+                      <ArrowRight size={17} className="transition-transform duration-300 rtl:-scale-x-100 group-hover:-rotate-45 rtl:group-hover:rotate-45" />
                     </span>
                   </div>
                 </div>
@@ -188,31 +194,30 @@ export function ProjectsSlider() {
           <div className="flex w-[78vw] shrink-0 flex-col justify-between overflow-hidden rounded-[2rem] bg-brand-700 p-8 text-white sm:w-[400px]">
             <div>
               <p className="text-sm font-semibold uppercase tracking-[0.18em] text-gold-300">
-                Your turn
+                {pt.turn}
               </p>
               <p className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
-                Your project could be{" "}
-                <span className="font-serif font-medium italic text-gold-300">next.</span>
+                {pt.nextBefore}{" "}
+                <span className="font-serif font-medium italic text-gold-300">{pt.nextAccent}</span>
               </p>
               <p className="mt-4 text-white/75">
-                Choose a well, masjid, school or camp, and we&apos;ll build it in your name or for
-                a loved one.
+                {pt.nextText}
               </p>
             </div>
             <a
-              href={whatsappLink("Assalam-o-Alaikum! I would like to start a project.")}
+              href={whatsappLink(t.whatsapp.startProject)}
               target="_blank"
               rel="noopener noreferrer"
               className="group mt-8 inline-flex items-center justify-center gap-2 self-start rounded-full bg-gold-400 px-6 py-3.5 font-semibold text-brand-900 transition-all hover:-translate-y-0.5 hover:bg-gold-300"
             >
-              Start a project
-              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              {pt.startProject}
+              <Arrow />
             </a>
           </div>
         </motion.div>
 
         <p className="relative mx-auto mt-8 w-full max-w-6xl px-5 text-xs font-medium uppercase tracking-[0.2em] text-muted">
-          Keep scrolling →
+          {pt.keepScrolling}
         </p>
       </div>
     </section>

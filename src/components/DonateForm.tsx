@@ -3,7 +3,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
-  ArrowRight,
   Building2,
   Check,
   Copy,
@@ -20,7 +19,10 @@ import {
   Wheat,
 } from "lucide-react";
 import { useState } from "react";
+import { useI18n } from "@/i18n/client";
+import { fmt, pkr as formatPkr } from "@/i18n/config";
 import { donation, programs, site, type ProgramIcon } from "@/lib/site";
+import { Arrow } from "./Arrow";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -34,29 +36,13 @@ const icons: Record<ProgramIcon | "general", typeof Droplets> = {
   heart: HeartHandshake,
 };
 
-const funds = [
-  { id: "General Fund", icon: "general" as const, hint: "Where the need is greatest" },
-  ...programs.map((p) => ({ id: p.title, icon: p.icon, hint: `From ${p.from}` })),
-];
 
-const types = [
-  { id: "Sadaqah", hint: "Voluntary charity" },
-  { id: "Zakat", hint: "Obligatory alms" },
-  { id: "Sadaqah Jariyah", hint: "Ongoing charity" },
-  { id: "Fidya / Kaffarah", hint: "Expiation" },
-];
+const typeIds = ["sadaqah", "zakat", "jariyah", "fidya"] as const;
+type TypeId = (typeof typeIds)[number];
 
-// Shown under the amount buttons. TODO: replace with your real cost figures.
-const impact: Record<number, string> = {
-  2500: "feeds a family for a week",
-  5000: "buys a month of rations for a family",
-  10000: "provides medicines for 20 patients at a medical camp",
-  25000: "covers a big share of a hand-pump water well",
-};
 
 type Method = "bank" | "jazzcash" | "card";
 
-const pkr = (n: number) => `PKR ${n.toLocaleString("en-PK")}`;
 
 /* ─────────── small UI pieces ─────────── */
 
@@ -113,6 +99,7 @@ function Segmented<T extends string>({
 
 function CopyRow({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
+  const { t } = useI18n();
   const copy = async () => {
     try {
       // Numbers and IBANs are copied without spaces; names are copied as written.
@@ -127,18 +114,18 @@ function CopyRow({ label, value }: { label: string; value: string }) {
     <div className="flex items-center justify-between gap-3 border-b border-ink/5 py-3 last:border-0">
       <div className="min-w-0">
         <p className="text-xs text-muted">{label}</p>
-        <p className={`truncate text-[15px] font-semibold text-ink ${/^[\dA-Z\s-]+$/.test(value) ? "font-mono tracking-tight" : ""}`}>{value}</p>
+        <p dir="auto" className={`truncate text-[15px] font-semibold text-ink ${/^[\dA-Z\s-]+$/.test(value) ? "font-mono tracking-tight" : ""}`}>{value}</p>
       </div>
       <button
         type="button"
         onClick={copy}
-        aria-label={`Copy ${label}`}
+        aria-label={fmt(t.form.copyAria, { label })}
         className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
           copied ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700 hover:bg-brand-100"
         }`}
       >
         {copied ? <Check size={14} /> : <Copy size={14} />}
-        {copied ? "Copied" : "Copy"}
+        {copied ? t.form.copied : t.form.copy}
       </button>
     </div>
   );
@@ -150,9 +137,21 @@ const inputClass =
 /* ─────────── main form ─────────── */
 
 export function DonateForm() {
+  const { lang, t, rtl } = useI18n();
+  const f = t.form;
+  const pkr = (n: number) => formatPkr(n, lang);
+  const funds = [
+    { id: "general", icon: "general" as const, label: f.generalFund, hint: f.generalHint },
+    ...programs.map((p, i) => ({
+      id: p.icon as string,
+      icon: p.icon,
+      label: t.programs.items[i].title,
+      hint: fmt(f.fromPrice, { price: pkr(p.price) }),
+    })),
+  ];
   const [stage, setStage] = useState<"details" | "payment">("details");
-  const [fund, setFund] = useState(funds[0].id);
-  const [type, setType] = useState(types[0].id);
+  const [fundId, setFund] = useState(funds[0].id);
+  const [typeId, setType] = useState<TypeId>("sadaqah");
   const [frequency, setFrequency] = useState<"once" | "monthly">("once");
   const [preset, setPreset] = useState<number | "other">(5000);
   const [custom, setCustom] = useState("");
@@ -167,13 +166,16 @@ export function DonateForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const amount = preset === "other" ? Number(custom.replace(/[^\d]/g, "")) || 0 : preset;
+  const fund = funds.find((x) => x.id === fundId)?.label ?? f.generalFund;
+  const type = f.types[typeId][0];
+  const impactLine = f.impact[String(amount)];
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (amount < donation.minimum) e.amount = `Please enter at least ${pkr(donation.minimum)}.`;
-    if (name.trim().length < 2) e.name = "Please enter your name.";
-    if (!/^\+?[\d\s-]{10,15}$/.test(phone.trim())) e.phone = "Please enter a valid phone number, e.g. 0300 1234567.";
-    if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = "Please check your email address.";
+    if (amount < donation.minimum) e.amount = fmt(f.errors.amount, { amount: pkr(donation.minimum) });
+    if (name.trim().length < 2) e.name = f.errors.name;
+    if (!/^\+?[\d\s-]{10,15}$/.test(phone.trim())) e.phone = f.errors.phone;
+    if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = f.errors.email;
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -191,22 +193,23 @@ export function DonateForm() {
     document.getElementById("donate-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const methodLabel = method === "bank" ? "Bank transfer" : method === "jazzcash" ? "JazzCash" : "Card";
+  const methodLabel = f.methods[method][0];
+  const m = f.message;
   const confirmMessage = [
-    "Assalam-o-Alaikum! I have sent a donation to Hafsa Foundation.",
+    m.intro,
     "",
-    `Reference: ${reference}`,
-    `Amount: ${pkr(amount)}${frequency === "monthly" ? " (monthly)" : ""}`,
-    `Fund: ${fund}`,
-    `Type: ${type}`,
-    `Paid via: ${methodLabel}`,
-    `Name: ${anonymous ? `${name} (please keep anonymous)` : name}`,
-    `Phone: ${phone}`,
-    email ? `Email: ${email}` : null,
-    city ? `City: ${city}` : null,
-    onBehalf ? `On behalf of: ${onBehalf}` : null,
+    `${m.reference}: ${reference}`,
+    `${m.amount}: ${pkr(amount)}${frequency === "monthly" ? ` ${m.monthly}` : ""}`,
+    `${m.fund}: ${fund}`,
+    `${m.type}: ${type}`,
+    `${m.paidVia}: ${methodLabel}`,
+    `${m.name}: ${anonymous ? `${name} ${m.anonymous}` : name}`,
+    `${m.phone}: ${phone}`,
+    email ? `${m.email}: ${email}` : null,
+    city ? `${m.city}: ${city}` : null,
+    onBehalf ? `${m.onBehalf}: ${onBehalf}` : null,
     "",
-    "I am attaching the payment screenshot below.",
+    m.attach,
   ]
     .filter((l) => l !== null)
     .join("\n");
@@ -218,24 +221,24 @@ export function DonateForm() {
       <div className="rounded-[2rem] bg-white p-5 shadow-[0_30px_80px_-40px_rgba(8,69,45,0.35)] ring-1 ring-ink/5 sm:p-8">
         {/* Progress */}
         <div className="mb-8 flex items-center gap-3 text-sm font-semibold">
-          <span className={stage === "details" ? "text-brand-700" : "text-muted"}>1. Your donation</span>
+          <span className={stage === "details" ? "text-brand-700" : "text-muted"}>{f.stepDonation}</span>
           <span className="relative h-1 flex-1 overflow-hidden rounded-full bg-brand-100">
             <motion.span
-              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-brand-500 to-gold-400"
+              className="absolute inset-y-0 start-0 rounded-full bg-gradient-to-r from-brand-500 to-gold-400 rtl:bg-gradient-to-l"
               animate={{ width: stage === "details" ? "50%" : "100%" }}
               transition={{ duration: 0.6, ease }}
             />
           </span>
-          <span className={stage === "payment" ? "text-brand-700" : "text-muted"}>2. Payment</span>
+          <span className={stage === "payment" ? "text-brand-700" : "text-muted"}>{f.stepPayment}</span>
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
           {stage === "details" ? (
             <motion.form
               key="details"
-              initial={{ opacity: 0, x: -30 }}
+              initial={{ opacity: 0, x: rtl ? 30 : -30 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -30 }}
+              exit={{ opacity: 0, x: rtl ? 30 : -30 }}
               transition={{ duration: 0.4, ease }}
               onSubmit={(e) => {
                 e.preventDefault();
@@ -247,19 +250,19 @@ export function DonateForm() {
               {/* Fund */}
               <fieldset className="space-y-4">
                 <legend className="contents">
-                  <StepLabel n={1}>Choose where it goes</StepLabel>
+                  <StepLabel n={1}>{f.chooseFund}</StepLabel>
                 </legend>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
-                  {funds.map((f) => {
-                    const Icon = icons[f.icon];
-                    const active = fund === f.id;
+                  {funds.map((fd) => {
+                    const Icon = icons[fd.icon];
+                    const active = fundId === fd.id;
                     return (
                       <button
-                        key={f.id}
+                        key={fd.id}
                         type="button"
-                        onClick={() => setFund(f.id)}
+                        onClick={() => setFund(fd.id)}
                         aria-pressed={active}
-                        className={`group relative flex flex-col items-start gap-2 rounded-2xl p-3.5 text-left ring-1 transition-all duration-300 sm:p-4 ${
+                        className={`group relative flex flex-col items-start gap-2 rounded-2xl p-3.5 text-start ring-1 transition-all duration-300 sm:p-4 ${
                           active
                             ? "bg-brand-50 ring-2 ring-brand-500"
                             : "bg-cream ring-ink/5 hover:-translate-y-0.5 hover:bg-white hover:ring-brand-200"
@@ -272,13 +275,13 @@ export function DonateForm() {
                         >
                           <Icon size={20} className="group-hover:animate-wiggle" />
                         </span>
-                        <span className="text-sm font-semibold leading-tight">{f.id}</span>
-                        <span className="text-[11px] text-muted">{f.hint}</span>
+                        <span className="text-sm font-semibold leading-tight">{fd.label}</span>
+                        <span className="text-[11px] text-muted">{fd.hint}</span>
                         {active && (
                           <motion.span
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
-                            className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white"
+                            className="absolute end-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white"
                           >
                             <Check size={12} strokeWidth={3} />
                           </motion.span>
@@ -292,23 +295,24 @@ export function DonateForm() {
               {/* Type */}
               <fieldset className="space-y-4">
                 <legend className="contents">
-                  <StepLabel n={2}>Type of giving</StepLabel>
+                  <StepLabel n={2}>{f.typeTitle}</StepLabel>
                 </legend>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                  {types.map((t) => {
-                    const active = type === t.id;
+                  {typeIds.map((id) => {
+                    const active = typeId === id;
+                    const [label, hint] = f.types[id];
                     return (
                       <button
-                        key={t.id}
+                        key={id}
                         type="button"
-                        onClick={() => setType(t.id)}
+                        onClick={() => setType(id)}
                         aria-pressed={active}
-                        className={`rounded-2xl px-3 py-3 text-left ring-1 transition-all duration-300 ${
+                        className={`rounded-2xl px-3 py-3 text-start ring-1 transition-all duration-300 ${
                           active ? "bg-gold-100 ring-2 ring-gold-400" : "bg-cream ring-ink/5 hover:bg-white hover:ring-gold-300"
                         }`}
                       >
-                        <span className="block text-sm font-semibold">{t.id}</span>
-                        <span className="block text-[11px] text-muted">{t.hint}</span>
+                        <span className="block text-sm font-semibold">{label}</span>
+                        <span className="block text-[11px] text-muted">{hint}</span>
                       </button>
                     );
                   })}
@@ -318,15 +322,15 @@ export function DonateForm() {
               {/* Amount */}
               <fieldset className="space-y-4">
                 <legend className="contents">
-                  <StepLabel n={3}>Amount</StepLabel>
+                  <StepLabel n={3}>{f.amountTitle}</StepLabel>
                 </legend>
                 <Segmented
-                  name="frequency"
+                  name={f.frequency}
                   value={frequency}
                   onChange={setFrequency}
                   options={[
-                    { id: "once", label: "Give once" },
-                    { id: "monthly", label: "Give monthly" },
+                    { id: "once", label: f.once },
+                    { id: "monthly", label: f.monthly },
                   ]}
                 />
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
@@ -343,7 +347,7 @@ export function DonateForm() {
                           active ? "bg-brand-600 text-white ring-brand-600" : "bg-cream text-ink ring-ink/5 hover:bg-white hover:ring-brand-200"
                         }`}
                       >
-                        <span className="block text-[11px] font-medium opacity-70">PKR</span>
+                        <span className="block text-[11px] font-medium opacity-70">{f.currency}</span>
                         {p.toLocaleString("en-PK")}
                       </motion.button>
                     );
@@ -357,8 +361,8 @@ export function DonateForm() {
                       preset === "other" ? "bg-brand-600 text-white ring-brand-600" : "bg-cream text-ink ring-ink/5 hover:bg-white hover:ring-brand-200"
                     }`}
                   >
-                    <span className="block text-[11px] font-medium opacity-70">Custom</span>
-                    Other
+                    <span className="block text-[11px] font-medium opacity-70">{f.custom}</span>
+                    {f.other}
                   </motion.button>
                 </div>
                 <AnimatePresence>
@@ -370,15 +374,15 @@ export function DonateForm() {
                       className="overflow-hidden"
                     >
                       <label className="relative block pt-1">
-                        <span className="sr-only">Custom amount in PKR</span>
-                        <span className="pointer-events-none absolute left-4 top-1/2 mt-0.5 -translate-y-1/2 text-sm font-semibold text-muted">PKR</span>
+                        <span className="sr-only">{f.customAria}</span>
+                        <span className="pointer-events-none absolute start-4 top-1/2 mt-0.5 -translate-y-1/2 text-sm font-semibold text-muted">{f.currency}</span>
                         <input
                           inputMode="numeric"
                           autoFocus
                           value={custom}
                           onChange={(e) => setCustom(e.target.value.replace(/[^\d,]/g, ""))}
-                          placeholder="Enter amount"
-                          className={`${inputClass} pl-14 font-display text-lg font-semibold`}
+                          placeholder={f.enterAmount}
+                          className={`${inputClass} ps-16 font-display text-lg font-semibold`}
                         />
                       </label>
                     </motion.div>
@@ -386,7 +390,7 @@ export function DonateForm() {
                 </AnimatePresence>
                 {errors.amount && <p className="text-sm text-rose-600">{errors.amount}</p>}
                 <AnimatePresence mode="wait">
-                  {impact[amount] && (
+                  {impactLine && (
                     <motion.p
                       key={amount}
                       initial={{ opacity: 0, y: 6 }}
@@ -395,7 +399,7 @@ export function DonateForm() {
                       className="flex items-center gap-2 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800"
                     >
                       <HandHeart size={17} className="shrink-0 text-brand-600" />
-                      {pkr(amount)} {impact[amount]}.
+                      {fmt(impactLine, { amount: pkr(amount) })}
                     </motion.p>
                   )}
                 </AnimatePresence>
@@ -404,36 +408,36 @@ export function DonateForm() {
               {/* Donor */}
               <fieldset className="space-y-4">
                 <legend className="contents">
-                  <StepLabel n={4}>Your details</StepLabel>
+                  <StepLabel n={4}>{f.detailsTitle}</StepLabel>
                 </legend>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium">Full name *</span>
-                    <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={inputClass} placeholder="e.g. Ahmed Khan" />
+                    <span className="mb-1.5 block text-sm font-medium">{f.fullName}</span>
+                    <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" className={inputClass} placeholder={f.namePlaceholder} />
                     {errors.name && <span className="mt-1 block text-sm text-rose-600">{errors.name}</span>}
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium">Phone / WhatsApp *</span>
-                    <input value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" inputMode="tel" className={inputClass} placeholder="0300 1234567" />
+                    <span className="mb-1.5 block text-sm font-medium">{f.phone}</span>
+                    <input dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="tel" inputMode="tel" className={inputClass} placeholder="0300 1234567" />
                     {errors.phone && <span className="mt-1 block text-sm text-rose-600">{errors.phone}</span>}
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium">Email <span className="text-muted">(for receipt)</span></span>
-                    <input value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" className={inputClass} placeholder="you@example.com" />
+                    <span className="mb-1.5 block text-sm font-medium">{f.email} <span className="text-muted">{f.emailHint}</span></span>
+                    <input dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" inputMode="email" className={inputClass} placeholder="you@example.com" />
                     {errors.email && <span className="mt-1 block text-sm text-rose-600">{errors.email}</span>}
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block text-sm font-medium">City</span>
-                    <input value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" className={inputClass} placeholder="e.g. Lahore" />
+                    <span className="mb-1.5 block text-sm font-medium">{f.city}</span>
+                    <input value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" className={inputClass} placeholder={f.cityPlaceholder} />
                   </label>
                   <label className="block sm:col-span-2">
-                    <span className="mb-1.5 block text-sm font-medium">On behalf of / in memory of <span className="text-muted">(optional)</span></span>
-                    <input value={onBehalf} onChange={(e) => setOnBehalf(e.target.value)} className={inputClass} placeholder="e.g. my late father, Muhammad Aslam" />
+                    <span className="mb-1.5 block text-sm font-medium">{f.onBehalf} <span className="text-muted">{f.optional}</span></span>
+                    <input value={onBehalf} onChange={(e) => setOnBehalf(e.target.value)} className={inputClass} placeholder={f.onBehalfPlaceholder} />
                   </label>
                 </div>
                 <label className="flex cursor-pointer items-center gap-3 text-sm">
                   <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} className="h-5 w-5 accent-brand-600" />
-                  Keep my donation anonymous
+                  {f.anonymous}
                 </label>
               </fieldset>
 
@@ -441,16 +445,16 @@ export function DonateForm() {
                 type="submit"
                 className="group flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-7 py-4 text-base font-semibold text-white shadow-xl shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700"
               >
-                Continue to payment · {pkr(amount)}
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                {fmt(f.continue, { amount: pkr(amount) })}
+                <Arrow />
               </button>
             </motion.form>
           ) : (
             <motion.div
               key="payment"
-              initial={{ opacity: 0, x: 30 }}
+              initial={{ opacity: 0, x: rtl ? -30 : 30 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 30 }}
+              exit={{ opacity: 0, x: rtl ? -30 : 30 }}
               transition={{ duration: 0.4, ease }}
               className="space-y-7"
             >
@@ -459,17 +463,17 @@ export function DonateForm() {
                 onClick={() => setStage("details")}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
               >
-                <ArrowLeft size={16} /> Edit donation
+                <ArrowLeft size={16} className="rtl:-scale-x-100" /> {f.edit}
               </button>
 
               <div>
-                <StepLabel n={5}>Choose how to pay</StepLabel>
+                <StepLabel n={5}>{f.howToPay}</StepLabel>
                 <div className="mt-4 grid grid-cols-3 gap-2.5">
                   {(
                     [
-                      { id: "bank", label: "Bank transfer", sub: "IBAN / Raast", icon: Building2 },
-                      { id: "jazzcash", label: "JazzCash", sub: "Mobile wallet", icon: Smartphone },
-                      { id: "card", label: "Card", sub: "Coming soon", icon: CreditCard },
+                      { id: "bank", label: f.methods.bank[0], sub: f.methods.bank[1], icon: Building2 },
+                      { id: "jazzcash", label: f.methods.jazzcash[0], sub: f.methods.jazzcash[1], icon: Smartphone },
+                      { id: "card", label: f.methods.card[0], sub: f.methods.card[1], icon: CreditCard },
                     ] as const
                   ).map((m) => {
                     const active = method === m.id;
@@ -509,7 +513,7 @@ export function DonateForm() {
                 >
                   <div className="mb-2 flex items-center justify-between gap-3">
                     <p className="font-display text-lg font-semibold">
-                      {method === "bank" ? "Transfer to our bank account" : "Send to our JazzCash account"}
+                      {method === "bank" ? f.bankHeading : f.jazzHeading}
                     </p>
                     <span className="shrink-0 rounded-full bg-white px-3 py-1 font-display text-sm font-bold text-brand-700 ring-1 ring-ink/5">
                       {pkr(amount)}
@@ -517,26 +521,24 @@ export function DonateForm() {
                   </div>
                   {method === "bank" ? (
                     <div>
-                      <CopyRow label="Bank" value={donation.bank.bankName} />
-                      <CopyRow label="Account title" value={donation.bank.accountTitle} />
-                      <CopyRow label="Account number" value={donation.bank.accountNumber} />
-                      <CopyRow label="IBAN (also works with Raast)" value={donation.bank.iban} />
-                      <CopyRow label="Branch" value={donation.bank.branch} />
-                      <CopyRow label="SWIFT (for overseas transfers)" value={donation.bank.swift} />
+                      <CopyRow label={f.rows.bank} value={donation.bank.bankName} />
+                      <CopyRow label={f.rows.accountTitle} value={donation.bank.accountTitle} />
+                      <CopyRow label={f.rows.accountNumber} value={donation.bank.accountNumber} />
+                      <CopyRow label={f.rows.iban} value={donation.bank.iban} />
+                      <CopyRow label={f.rows.branch} value={donation.bank.branch} />
+                      <CopyRow label={f.rows.swift} value={donation.bank.swift} />
                     </div>
                   ) : (
                     <div>
-                      <CopyRow label="Account title" value={donation.jazzcash.accountTitle} />
-                      <CopyRow label="JazzCash number" value={donation.jazzcash.number} />
-                      <p className="mt-3 text-sm text-muted">
-                        Open the JazzCash app → <strong>Send Money</strong> → <strong>JazzCash Account</strong> → enter the number above. You can also send from any bank app using the &ldquo;Mobile Wallet&rdquo; option.
-                      </p>
+                      <CopyRow label={f.rows.accountTitle} value={donation.jazzcash.accountTitle} />
+                      <CopyRow label={f.rows.jazzNumber} value={donation.jazzcash.number} />
+                      <p className="mt-3 text-sm text-muted">{f.jazzSteps}</p>
                     </div>
                   )}
                   <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl bg-gold-100 px-4 py-3">
                     <div className="min-w-0">
-                      <p className="text-xs text-ink/70">Write this reference in the payment note</p>
-                      <p className="font-mono text-lg font-bold tracking-wider text-ink">{reference}</p>
+                      <p className="text-xs text-ink/70">{f.referenceLabel}</p>
+                      <p dir="ltr" className="text-start font-mono text-lg font-bold tracking-wider text-ink">{reference}</p>
                     </div>
                     <CopyButton value={reference} />
                   </div>
@@ -544,11 +546,9 @@ export function DonateForm() {
               </AnimatePresence>
 
               <div>
-                <StepLabel n={6}>Confirm your donation</StepLabel>
+                <StepLabel n={6}>{f.confirmTitle}</StepLabel>
                 <p className="mt-3 text-sm leading-relaxed text-muted">
-                  After paying, send us the screenshot on WhatsApp. Your donation details are filled in
-                  for you, and we&apos;ll reply with your receipt
-                  {frequency === "monthly" ? " and a friendly reminder each month" : ""}.
+                  {frequency === "monthly" ? f.confirmTextMonthly : f.confirmText}
                 </p>
                 <a
                   href={confirmLink}
@@ -559,7 +559,7 @@ export function DonateForm() {
                   <svg viewBox="0 0 24 24" className="h-5 w-5 fill-current" aria-hidden>
                     <path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3ZM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8Zm0-21.6A11.8 11.8 0 0 0 1.9 18L.2 24l6.2-1.6A11.8 11.8 0 1 0 12 .2Z" />
                   </svg>
-                  I&apos;ve paid. Confirm on WhatsApp
+                  {f.confirmButton}
                 </a>
               </div>
             </motion.div>
@@ -570,12 +570,12 @@ export function DonateForm() {
       {/* ───── Right: summary ───── */}
       <aside className="lg:sticky lg:top-28 lg:self-start">
         <div className="relative overflow-hidden rounded-[2rem] bg-brand-700 p-7 text-white">
-          <svg aria-hidden viewBox="-320 -320 640 640" className="absolute -right-28 -top-28 h-72 w-72 animate-spin-slow text-white/10" fill="none" stroke="currentColor" strokeWidth="3">
+          <svg aria-hidden viewBox="-320 -320 640 640" className="absolute -end-28 -top-28 h-72 w-72 animate-spin-slow text-white/10" fill="none" stroke="currentColor" strokeWidth="3">
             <rect x="-210" y="-210" width="420" height="420" />
             <rect x="-210" y="-210" width="420" height="420" transform="rotate(45)" />
             <circle r="297" />
           </svg>
-          <p className="relative text-sm font-semibold uppercase tracking-[0.18em] text-gold-300">Your gift</p>
+          <p className="relative text-sm font-semibold uppercase tracking-[0.18em] text-gold-300">{f.yourGift}</p>
           <motion.p
             key={amount}
             initial={{ y: 10, opacity: 0 }}
@@ -584,18 +584,18 @@ export function DonateForm() {
           >
             {pkr(amount)}
           </motion.p>
-          <p className="relative mt-1 text-sm text-white/70">{frequency === "monthly" ? "every month" : "one-time donation"}</p>
+          <p className="relative mt-1 text-sm text-white/70">{frequency === "monthly" ? f.everyMonth : f.oneTime}</p>
 
           <dl className="relative mt-6 space-y-3 border-t border-white/15 pt-5 text-sm">
             {[
-              ["Fund", fund],
-              ["Type", type],
-              ["Payment", stage === "payment" ? methodLabel : "Bank transfer or JazzCash"],
-              ...(onBehalf ? [["On behalf of", onBehalf]] : []),
+              [f.summary.fund, fund],
+              [f.summary.type, type],
+              [f.summary.payment, stage === "payment" ? methodLabel : f.summary.paymentAny],
+              ...(onBehalf ? [[f.summary.onBehalf, onBehalf]] : []),
             ].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4">
                 <dt className="text-white/65">{k}</dt>
-                <dd className="text-right font-semibold">{v}</dd>
+                <dd className="text-end font-semibold">{v}</dd>
               </div>
             ))}
           </dl>
@@ -603,9 +603,9 @@ export function DonateForm() {
 
         <ul className="mt-4 space-y-2.5">
           {[
-            { icon: ShieldCheck, text: "Every rupee is recorded and receipted" },
-            { icon: Lock, text: "We never ask for your card or PIN" },
-            { icon: HeartHandshake, text: "Photo and video updates from the project site" },
+            { icon: ShieldCheck, text: f.trust[0] },
+            { icon: Lock, text: f.trust[1] },
+            { icon: HeartHandshake, text: f.trust[2] },
           ].map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-3 rounded-2xl bg-white p-3.5 text-sm ring-1 ring-ink/5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
@@ -622,6 +622,7 @@ export function DonateForm() {
 
 function CopyButton({ value }: { value: string }) {
   const [copied, setCopied] = useState(false);
+  const { t } = useI18n();
   return (
     <button
       type="button"
@@ -634,13 +635,13 @@ function CopyButton({ value }: { value: string }) {
           /* ignore */
         }
       }}
-      aria-label="Copy reference"
+      aria-label={t.form.referenceAria}
       className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all ${
         copied ? "bg-brand-600 text-white" : "bg-white text-brand-700 hover:bg-brand-50"
       }`}
     >
       {copied ? <Check size={14} /> : <Copy size={14} />}
-      {copied ? "Copied" : "Copy"}
+      {copied ? t.form.copied : t.form.copy}
     </button>
   );
 }

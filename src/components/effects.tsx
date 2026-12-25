@@ -221,7 +221,7 @@ function VelocityRow({ children, baseVelocity }: { children: ReactNode; baseVelo
   });
 
   return (
-    <div className="flex overflow-hidden whitespace-nowrap">
+    <div dir="ltr" className="flex overflow-hidden whitespace-nowrap">
       <motion.div style={{ x }} className="flex whitespace-nowrap">
         {[0, 1, 2, 3].map((i) => (
           <span key={i} className="flex items-center">
@@ -277,7 +277,7 @@ export function Highlight({ children, color = "bg-gold-300/60" }: { children: Re
     <span className="relative isolate inline-block whitespace-nowrap">
       <motion.span
         aria-hidden
-        className={`absolute inset-x-[-0.12em] bottom-[0.08em] -z-10 h-[0.42em] origin-left -skew-x-6 rounded-sm ${color}`}
+        className={`absolute inset-x-[-0.12em] bottom-[0.08em] -z-10 h-[0.42em] origin-left -skew-x-6 rtl:origin-right rounded-sm ${color}`}
         initial={{ scaleX: 0 }}
         whileInView={{ scaleX: 1 }}
         viewport={{ once: true, margin: "-60px" }}

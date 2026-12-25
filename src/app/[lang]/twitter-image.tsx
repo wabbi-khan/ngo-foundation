@@ -1,15 +1,17 @@
+import { hasLocale, defaultLocale } from "@/i18n/config";
+import { dictionaries } from "@/i18n/dictionaries";
 import { ogSize, renderOgImage } from "@/lib/og";
-import { site } from "@/lib/site";
 
-export const alt = `${site.name}: building water wells, mosques and schools across Pakistan`;
-export const size = ogSize;
 export const contentType = "image/png";
 
-export default function Image() {
-  return renderOgImage({
-    eyebrow: "Charity across Pakistan",
-    title: "Building hope across",
-    accent: "Pakistan.",
-    subtitle: "Water wells · Mosques · Schools · Medical camps",
-  });
+export async function generateImageMetadata({ params }: { params: Promise<{ lang: string }> | { lang: string } }) {
+  const { lang } = await params;
+  const t = dictionaries[hasLocale(lang) ? lang : defaultLocale];
+  return [{ id: "default", alt: t.meta.ogAlt, size: ogSize, contentType }];
+}
+
+export default async function Image({ params }: { params: Promise<{ lang: string }> }) {
+  const { lang: l } = await params;
+  const lang = hasLocale(l) ? l : defaultLocale;
+  return renderOgImage(lang, dictionaries[lang].meta.og);
 }

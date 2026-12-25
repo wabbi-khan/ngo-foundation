@@ -96,3 +96,22 @@ body {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* ───────── Arabic (RTL) ───────── */
+:root:lang(ar) {
+  --font-sans: var(--font-cairo);
+  --font-display: var(--font-cairo);
+  --font-serif: var(--font-amiri);
+}
+
+/* Arabic letters join together: any letter-spacing breaks the joins, and Arabic has no italics. */
+:lang(ar) * {
+  letter-spacing: 0;
+}
+:lang(ar) .italic {
+  font-style: normal;
+}
+/* Amiri looks light next to Cairo, so use its bold cut for the accent words. */
+:lang(ar) .font-serif {
+  font-weight: 700;
+}

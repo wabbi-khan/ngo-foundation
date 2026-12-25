@@ -1,68 +1,85 @@
 // Structured data (JSON-LD) helpers. Google and AI assistants read these to
 // understand who the organisation is, what each page is, and how to donate.
-import { programs, site } from "./site";
+import type { Locale } from "@/i18n/config";
+import { dictionaries } from "@/i18n/dictionaries";
+import { site } from "./site";
 
 const orgId = `${site.url}/#organization`;
 const websiteId = `${site.url}/#website`;
 
-export const organizationSchema = {
-  "@context": "https://schema.org",
-  "@type": "NGO",
-  "@id": orgId,
-  name: site.name,
-  alternateName: site.shortName,
-  url: site.url,
-  logo: {
-    "@type": "ImageObject",
-    url: `${site.url}/apple-icon`,
-    width: 180,
-    height: 180,
-  },
-  image: `${site.url}/opengraph-image`,
-  description: site.description,
-  slogan: site.tagline,
-  foundingDate: String(site.foundedYear),
-  email: site.email,
-  telephone: site.phone,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: site.address,
-    addressLocality: "Islamabad",
-    addressCountry: "PK",
-  },
-  areaServed: { "@type": "Country", name: "Pakistan" },
-  knowsAbout: programs.map((p) => p.title),
-  contactPoint: [
-    {
-      "@type": "ContactPoint",
-      contactType: "donations",
-      telephone: site.phone,
-      email: site.email,
-      areaServed: "PK",
-      availableLanguage: ["English", "Urdu"],
+/** Canonical + hreflang links for a path such as "/en/donate". */
+export function languageAlternates(path: string) {
+  const rest = path.replace(/^\/(en|ar)/, "");
+  return {
+    canonical: path,
+    languages: { en: `/en${rest}`, ar: `/ar${rest}`, "x-default": `/en${rest}` },
+  };
+}
+
+export function organizationSchema(lang: Locale) {
+  const t = dictionaries[lang];
+  return {
+    "@context": "https://schema.org",
+    "@type": "NGO",
+    "@id": orgId,
+    name: t.name,
+    alternateName: [dictionaries.en.name, dictionaries.ar.name].filter((n) => n !== t.name),
+    url: `${site.url}/${lang}`,
+    logo: {
+      "@type": "ImageObject",
+      url: `${site.url}/apple-icon`,
+      width: 180,
+      height: 180,
     },
-  ],
-  sameAs: Object.values(site.social),
-  potentialAction: {
-    "@type": "DonateAction",
-    name: `Donate to ${site.name}`,
-    target: `${site.url}/donate`,
-    recipient: { "@id": orgId },
-  },
-};
+    image: `${site.url}/${lang}/opengraph-image/default`,
+    description: t.description,
+    slogan: t.tagline,
+    foundingDate: String(site.foundedYear),
+    email: site.email,
+    telephone: site.phone,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: t.address,
+      addressLocality: "Islamabad",
+      addressCountry: "PK",
+    },
+    areaServed: { "@type": "Country", name: "Pakistan" },
+    knowsAbout: t.programs.items.map((p) => p.title),
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        contactType: "donations",
+        telephone: site.phone,
+        email: site.email,
+        areaServed: "PK",
+        availableLanguage: ["English", "Urdu", "Arabic"],
+      },
+    ],
+    sameAs: Object.values(site.social),
+    potentialAction: {
+      "@type": "DonateAction",
+      name: t.meta.donateOgTitle,
+      target: `${site.url}/${lang}/donate`,
+      recipient: { "@id": orgId },
+    },
+  };
+}
 
-export const websiteSchema = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": websiteId,
-  url: site.url,
-  name: site.name,
-  description: site.seoDescription,
-  inLanguage: "en-PK",
-  publisher: { "@id": orgId },
-};
+export function websiteSchema(lang: Locale) {
+  const t = dictionaries[lang];
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": websiteId,
+    url: site.url,
+    name: t.name,
+    description: t.meta.description,
+    inLanguage: ["en", "ar"],
+    publisher: { "@id": orgId },
+  };
+}
 
-export function webPageSchema(path: string, name: string, description: string) {
+export function webPageSchema(lang: Locale, path: string, name: string, description: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -70,7 +87,7 @@ export function webPageSchema(path: string, name: string, description: string) {
     url: `${site.url}${path}`,
     name,
     description,
-    inLanguage: "en-PK",
+    inLanguage: lang,
     isPartOf: { "@id": websiteId },
     about: { "@id": orgId },
   };

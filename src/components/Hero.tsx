@@ -1,18 +1,16 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, BadgeCheck, Droplets, MapPin, Play } from "lucide-react";
+import { BadgeCheck, Droplets, MapPin, Play } from "lucide-react";
 import { Fragment, useRef } from "react";
-import { site, whatsappLink } from "@/lib/site";
+import { useI18n } from "@/i18n/client";
+import { whatsappLink } from "@/lib/site";
+import { Arrow } from "./Arrow";
 import { FloatingShapes, Particles } from "./effects";
 import { Pattern } from "./Pattern";
 import { Scene } from "./Scene";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const lines = [
-  ["Building", "hope"],
-  ["across", "Pakistan."],
-];
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -20,6 +18,8 @@ export function Hero() {
   const yVisual = useTransform(scrollYProgress, [0, 1], [0, 120]);
   const yText = useTransform(scrollYProgress, [0, 1], [0, 60]);
   const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+  const { t, rtl } = useI18n();
+  const h = t.hero;
 
   return (
     <section
@@ -49,24 +49,24 @@ export function Hero() {
               <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-brand-400" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-brand-500" />
             </span>
-            Serving communities in all provinces of Pakistan
+            {h.badge}
           </motion.p>
 
-          <h1 className="mt-7 font-display text-[clamp(2.5rem,10.5vw,3.75rem)] lg:text-[clamp(3.5rem,5.6vw,5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ink">
-            <span className="sr-only">Building hope across Pakistan, one well at a time.</span>
+          <h1 className="mt-7 font-display text-[clamp(2.5rem,10.5vw,3.75rem)] lg:text-[clamp(3.5rem,5.6vw,5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ink rtl:leading-[1.15]">
+            <span className="sr-only">{h.srTitle}</span>
             <span aria-hidden className="block">
-              {lines.map((line, li) => (
+              {h.lines.map((line, li) => (
                 <span key={li} className="block sm:whitespace-nowrap">
                   {line.map((word, wi) => {
-                    const i = li * 2 + wi;
-                    const accent = word === "hope";
+                    const i = h.lines.slice(0, li).flat().length + wi;
+                    const accent = word === h.accent;
                     return (
-                      <Fragment key={word}>
-                        <span className="inline-block overflow-hidden pb-[0.12em] align-bottom">
+                      <Fragment key={wi}>
+                        <span className="inline-block overflow-hidden pb-[0.12em] align-bottom rtl:pb-[0.2em] rtl:pt-[0.1em]">
                           <motion.span
                             className={`inline-block ${
                               accent
-                                ? "relative pr-[0.06em] font-serif font-medium italic tracking-[-0.02em] text-brand-600"
+                                ? "relative pe-[0.06em] font-serif font-medium italic tracking-[-0.02em] text-brand-600"
                                 : ""
                             }`}
                             initial={{ y: "110%" }}
@@ -103,7 +103,7 @@ export function Hero() {
             </span>
             <motion.span
               aria-hidden
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: rtl ? 20 : -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.9, ease, delay: 0.85 }}
               className="mt-4 flex items-center gap-4 font-serif text-[clamp(1.5rem,2.4vw,2.25rem)] font-normal italic leading-none tracking-normal text-gold-500"
@@ -112,9 +112,9 @@ export function Hero() {
                 initial={{ scaleX: 0 }}
                 animate={{ scaleX: 1 }}
                 transition={{ duration: 0.8, ease, delay: 1 }}
-                className="h-[2px] w-14 origin-left rounded-full bg-gold-400"
+                className="h-[2px] w-14 origin-left rounded-full bg-gold-400 rtl:origin-right"
               />
-              one well at a time
+              {h.subline}
             </motion.span>
           </h1>
 
@@ -124,9 +124,7 @@ export function Hero() {
             transition={{ duration: 0.8, ease, delay: 0.9 }}
             className="mt-8 max-w-xl text-lg font-light leading-relaxed text-muted"
           >
-            We build water wells, mosques and schools and run medical camps for the families who
-            need them most — from the deserts of Tharparkar to the valleys of Swat. Every project is
-            documented, supervised and officially handed over.
+            {h.text}
           </motion.p>
 
           <motion.div
@@ -136,22 +134,22 @@ export function Hero() {
             className="mt-9 flex flex-wrap items-center gap-3"
           >
             <a
-              href={whatsappLink()}
+              href={whatsappLink(t.whatsapp.default)}
               target="_blank"
               rel="noopener noreferrer"
               className="group inline-flex items-center gap-2 rounded-full bg-brand-600 px-7 py-4 font-semibold text-white shadow-xl shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700"
             >
-              Start a project
-              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+              {h.startProject}
+              <Arrow />
             </a>
             <a
               href="#projects"
               className="group inline-flex items-center gap-3 rounded-full px-5 py-4 font-semibold text-ink transition-colors hover:text-brand-700"
             >
               <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md ring-1 ring-ink/5 transition-transform group-hover:scale-110">
-                <Play size={16} className="ml-0.5 fill-brand-600 text-brand-600" />
+                <Play size={16} className="ms-0.5 fill-brand-600 text-brand-600 rtl:me-0.5 rtl:ms-0" />
               </span>
-              See our work
+              {h.seeWork}
             </a>
           </motion.div>
 
@@ -161,7 +159,7 @@ export function Hero() {
             transition={{ duration: 1, delay: 1.3 }}
             className="mt-10 flex items-center gap-4"
           >
-            <div className="flex -space-x-3">
+            <div className="flex -space-x-3 rtl:space-x-reverse">
               {["bg-brand-300", "bg-gold-300", "bg-sky-300", "bg-rose-300"].map((c, i) => (
                 <span
                   key={i}
@@ -172,8 +170,8 @@ export function Hero() {
               ))}
             </div>
             <p className="text-sm text-muted">
-              <strong className="font-semibold text-ink">2,400+ donors</strong> trust us with
-              <br className="hidden sm:block" /> their sadaqah jariyah
+              <strong className="font-semibold text-ink">{h.donorsStrong}</strong> {h.donorsText}
+              <br className="hidden sm:block" /> {h.donorsText2}
             </p>
           </motion.div>
         </motion.div>
@@ -189,10 +187,10 @@ export function Hero() {
             <Scene />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-900/70 to-transparent p-6 pt-20">
               <p className="flex items-center gap-1.5 text-sm font-medium text-white/85">
-                <MapPin size={15} /> Mithi, Tharparkar · Sindh
+                <MapPin size={15} /> {h.sceneLocation}
               </p>
               <p className="mt-1 font-display text-2xl font-semibold text-white">
-                Clean water, for generations.
+                {h.sceneCaption}
               </p>
             </div>
           </motion.div>
@@ -204,13 +202,13 @@ export function Hero() {
             transition={{ duration: 0.9, ease, delay: 1.1 }}
             className="absolute -left-4 top-10 sm:-left-12"
           >
-            <div className="flex animate-float items-center gap-3 rounded-2xl bg-white/90 p-3.5 pr-5 shadow-xl ring-1 ring-ink/5 backdrop-blur">
+            <div className="flex animate-float items-center gap-3 rounded-2xl bg-white/90 p-3.5 pe-5 shadow-xl ring-1 ring-ink/5 backdrop-blur">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-100 text-brand-700">
                 <BadgeCheck size={20} />
               </span>
               <div>
-                <p className="text-xs text-muted">Just completed</p>
-                <p className="text-sm font-semibold">Water well #1,251</p>
+                <p className="text-xs text-muted">{h.completedLabel}</p>
+                <p className="text-sm font-semibold">{h.completedValue}</p>
               </div>
             </div>
           </motion.div>
@@ -224,18 +222,18 @@ export function Hero() {
           >
             <div className="animate-float-slow rounded-2xl bg-white/90 p-4 shadow-xl ring-1 ring-ink/5 backdrop-blur">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold">Masjid · Rajanpur</span>
+                <span className="font-semibold">{h.progressTitle}</span>
                 <span className="font-bold text-brand-600">72%</span>
               </div>
               <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-brand-100">
                 <motion.div
-                  className="h-full rounded-full bg-gradient-to-r from-brand-500 to-gold-400"
+                  className="h-full rounded-full bg-gradient-to-r from-brand-500 to-gold-400 rtl:bg-gradient-to-l"
                   initial={{ width: 0 }}
                   animate={{ width: "72%" }}
                   transition={{ duration: 1.6, ease, delay: 1.7 }}
                 />
               </div>
-              <p className="mt-2 text-[11px] text-muted">PKR 1.08M of 1.5M raised</p>
+              <p className="mt-2 text-[11px] text-muted">{h.progressText}</p>
             </div>
           </motion.div>
 
@@ -246,12 +244,12 @@ export function Hero() {
             transition={{ type: "spring", stiffness: 200, damping: 14, delay: 1.5 }}
             className="absolute -top-5 right-8 flex items-center gap-2 rounded-full bg-gold-400 px-4 py-2 text-sm font-semibold text-brand-900 shadow-lg"
           >
-            <Droplets size={16} /> 600+ people / day
+            <Droplets size={16} /> {h.chip}
           </motion.div>
         </motion.div>
       </div>
 
-      <p className="sr-only">{site.registration}</p>
+      <p className="sr-only">{t.registration}</p>
     </section>
   );
 }

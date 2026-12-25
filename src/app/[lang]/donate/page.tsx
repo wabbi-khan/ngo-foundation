@@ -7,61 +7,46 @@ import { Footer } from "@/components/Footer";
 import { Reveal } from "@/components/motion";
 import { Navbar } from "@/components/Navbar";
 import { Pattern } from "@/components/Pattern";
-import { breadcrumbSchema, faqSchema, JsonLd, webPageSchema } from "@/lib/seo";
-import { site, whatsappLink } from "@/lib/site";
+import { ogLocale } from "@/i18n/config";
+import { getI18n } from "@/i18n/server";
+import { breadcrumbSchema, faqSchema, JsonLd, languageAlternates, webPageSchema } from "@/lib/seo";
+import { whatsappLink } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Donate — Give Sadaqah & Zakat in Pakistan",
-  description: `Donate Sadaqah or Zakat to ${site.name} by bank transfer or JazzCash. Fund wells, mosques, schools and medical camps across Pakistan.`,
-  alternates: { canonical: "/donate" },
-  openGraph: {
-    type: "website",
-    locale: "en_PK",
-    siteName: site.name,
-    url: "/donate",
-    title: `Donate to ${site.name}`,
-    description: "Your Sadaqah and Zakat, turned into wells, schools and smiles across Pakistan.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `Donate to ${site.name}`,
-    description: "Your Sadaqah and Zakat, turned into wells, schools and smiles across Pakistan.",
-  },
-  keywords: ["donate Pakistan", "zakat online Pakistan", "sadaqah donation", "JazzCash donation", "donate water well Pakistan"],
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { lang, t } = await getI18n();
+  return {
+    title: t.meta.donateTitle,
+    description: t.meta.donateDescription,
+    alternates: languageAlternates(`/${lang}/donate`),
+    openGraph: {
+      type: "website",
+      locale: ogLocale[lang],
+      siteName: t.name,
+      url: `/${lang}/donate`,
+      title: t.meta.donateOgTitle,
+      description: t.meta.donateOgDescription,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t.meta.donateOgTitle,
+      description: t.meta.donateOgDescription,
+    },
+    keywords: t.meta.donateKeywords,
+  };
+}
 
-const faqs = [
-  {
-    q: "How do I know my donation arrived?",
-    a: "After you pay, tap “Confirm on WhatsApp” and send your payment screenshot. Our team checks it against your reference number and replies with your receipt.",
-  },
-  {
-    q: "Can I give Zakat?",
-    a: "Yes. Choose “Zakat” as the type of giving and we record it separately, so it is only used for people who are eligible to receive Zakat.",
-  },
-  {
-    q: "How does monthly giving work with bank transfer or JazzCash?",
-    a: "Choose “Give monthly” and we'll send you a friendly WhatsApp reminder each month with your reference. You can also set up a standing order in your banking app.",
-  },
-  {
-    q: "Can I donate from outside Pakistan?",
-    a: "Yes. Use the IBAN and SWIFT code under Bank transfer from any international bank, or message us on WhatsApp and we'll help. Card payments are coming soon.",
-  },
-  {
-    q: "Can I donate in someone's name?",
-    a: "Of course. Fill in “On behalf of / in memory of” and we'll mention the name in your receipt and, for full projects, on the dedication plaque.",
-  },
-];
-
-export default function DonatePage() {
+export default async function DonatePage() {
+  const { lang, t } = await getI18n();
+  const d = t.donatePage;
+  const faqs = d.faqs;
   return (
     <>
       <JsonLd
         data={[
-          webPageSchema("/donate", `Donate to ${site.name}`, `Give Sadaqah or Zakat to ${site.name} by bank transfer or JazzCash.`),
+          webPageSchema(lang, `/${lang}/donate`, t.meta.donateOgTitle, d.schemaDescription),
           breadcrumbSchema([
-            { name: "Home", path: "/" },
-            { name: "Donate", path: "/donate" },
+            { name: d.home, path: `/${lang}` },
+            { name: d.donate, path: `/${lang}/donate` },
           ]),
           faqSchema(faqs),
         ]}
@@ -71,10 +56,10 @@ export default function DonatePage() {
         {/* Header */}
         <section className="relative isolate overflow-hidden pb-14 pt-32 sm:pt-36">
           <div aria-hidden className="absolute inset-0 -z-10">
-            <div className="absolute -left-32 -top-32 h-[460px] w-[460px] rounded-full bg-brand-200/50 blur-3xl" />
-            <div className="absolute -right-24 top-10 h-[380px] w-[380px] rounded-full bg-gold-100 blur-3xl" />
+            <div className="absolute -start-32 -top-32 h-[460px] w-[460px] rounded-full bg-brand-200/50 blur-3xl" />
+            <div className="absolute -end-24 top-10 h-[380px] w-[380px] rounded-full bg-gold-100 blur-3xl" />
             <div className="grain absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
-            <Pattern className="absolute -right-40 -top-40 h-[560px] w-[560px] animate-spin-slow text-brand-700/[0.06]" />
+            <Pattern className="absolute -end-40 -top-40 h-[560px] w-[560px] animate-spin-slow text-brand-700/[0.06]" />
             <Particles count={12} className="bg-gold-300" />
           </div>
           <FloatingShapes set="hero" className="-z-10" />
@@ -82,26 +67,26 @@ export default function DonatePage() {
           <div className="mx-auto max-w-6xl px-5">
             <Reveal>
               <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted">
-                <Link href="/" className="hover:text-brand-700">
-                  Home
+                <Link href={`/${lang}`} className="hover:text-brand-700">
+                  {d.home}
                 </Link>
-                <ChevronRight size={14} />
-                <span className="font-medium text-brand-700">Donate</span>
+                <ChevronRight size={14} className="rtl:-scale-x-100" />
+                <span className="font-medium text-brand-700">{d.donate}</span>
               </nav>
-              <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.04em]">
-                Your help turns into{" "}
-                <span className="font-serif font-medium italic tracking-[-0.01em] text-brand-600">smiles</span>.
+              <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.5rem,6vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.04em] rtl:leading-[1.3]">
+                {d.titleBefore}{" "}
+                <span className="font-serif font-medium italic tracking-[-0.01em] text-brand-600">{d.titleAccent}</span>
+                {d.titleAfter}
               </h1>
               <p className="mt-5 max-w-xl text-lg font-light leading-relaxed text-muted">
-                Give <Highlight>Sadaqah or Zakat</Highlight> in under two minutes by bank transfer or
-                JazzCash, and see exactly where it goes.
+                {d.introBefore} <Highlight>{d.introHighlight}</Highlight> {d.introAfter}
               </p>
             </Reveal>
           </div>
         </section>
 
         {/* Form */}
-        <section aria-label="Donation form" className="relative pb-20">
+        <section aria-label={d.formLabel} className="relative pb-20">
           <div className="mx-auto max-w-6xl px-5">
             <DonateForm />
           </div>
@@ -114,15 +99,15 @@ export default function DonatePage() {
             <Reveal>
               <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-brand-600">
                 <span className="h-px w-8 bg-brand-400" />
-                Questions
+                {d.faqEyebrow}
               </p>
               <h2 id="faq-title" className="mt-4 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
-                Giving, made <Highlight>simple</Highlight>
+                {d.faqTitleBefore} <Highlight>{d.faqTitleHighlight}</Highlight>
               </h2>
               <p className="mt-5 text-muted">
-                Still unsure?{" "}
-                <a href={whatsappLink("Assalam-o-Alaikum! I have a question about donating.")} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline decoration-gold-400 decoration-2 underline-offset-4">
-                  Ask us on WhatsApp
+                {d.stillUnsure}{" "}
+                <a href={whatsappLink(t.whatsapp.question)} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand-700 underline decoration-gold-400 decoration-2 underline-offset-4">
+                  {d.askWhatsApp}
                 </a>
                 .
               </p>

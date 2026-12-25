@@ -3,13 +3,16 @@ import Link from "next/link";
 import { FloatingShapes } from "@/components/effects";
 import { Footer } from "@/components/Footer";
 import { Navbar } from "@/components/Navbar";
+import { getI18n } from "@/i18n/server";
 
-export const metadata: Metadata = {
-  title: "Page not found",
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t.meta.notFoundTitle, robots: { index: false, follow: true } };
+}
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { lang, t } = await getI18n();
+  const n = t.notFound;
   return (
     <>
       <Navbar />
@@ -20,15 +23,15 @@ export default function NotFound() {
             404
           </p>
           <h1 className="mt-4 font-display text-4xl font-bold tracking-tight">
-            This page has <span className="font-serif font-medium italic text-brand-600">wandered off</span>
+            {n.titleBefore} <span className="font-serif font-medium italic text-brand-600">{n.titleAccent}</span>
           </h1>
-          <p className="mt-4 text-lg text-muted">The page you&apos;re looking for doesn&apos;t exist, but there&apos;s still plenty of good to do.</p>
+          <p className="mt-4 text-lg text-muted">{n.text}</p>
           <div className="mt-9 flex flex-wrap justify-center gap-3">
-            <Link href="/" className="rounded-full bg-brand-600 px-7 py-4 font-semibold text-white shadow-xl shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700">
-              Back to home
+            <Link href={`/${lang}`} className="rounded-full bg-brand-600 px-7 py-4 font-semibold text-white shadow-xl shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700">
+              {n.home}
             </Link>
-            <Link href="/donate" className="rounded-full bg-gold-400 px-7 py-4 font-semibold text-brand-900 transition-all hover:-translate-y-0.5 hover:bg-gold-300">
-              Donate
+            <Link href={`/${lang}/donate`} className="rounded-full bg-gold-400 px-7 py-4 font-semibold text-brand-900 transition-all hover:-translate-y-0.5 hover:bg-gold-300">
+              {n.donate}
             </Link>
           </div>
         </div>

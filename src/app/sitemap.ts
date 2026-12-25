@@ -1,9 +1,22 @@
 import type { MetadataRoute } from "next";
+import { locales } from "@/i18n/config";
 import { site } from "@/lib/site";
 
+const pages = [
+  { path: "", changeFrequency: "weekly" as const, priority: 1 },
+  { path: "/donate", changeFrequency: "monthly" as const, priority: 0.9 },
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: site.url, lastModified: new Date(), changeFrequency: "weekly", priority: 1 },
-    { url: `${site.url}/donate`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.9 },
-  ];
+  return pages.flatMap(({ path, changeFrequency, priority }) =>
+    locales.map((lang) => ({
+      url: `${site.url}/${lang}${path}`,
+      lastModified: new Date(),
+      changeFrequency,
+      priority,
+      alternates: {
+        languages: Object.fromEntries(locales.map((l) => [l, `${site.url}/${l}${path}`])),
+      },
+    })),
+  );
 }

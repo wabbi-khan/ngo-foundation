@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Poppins } from "next/font/google";
+import { notFound } from "next/navigation";
+import { Amiri, Cairo, Fraunces, Poppins } from "next/font/google";
 import { MotionProvider } from "@/components/motion";
-import { JsonLd, organizationSchema, websiteSchema } from "@/lib/seo";
+import { I18nProvider } from "@/i18n/client";
+import { dirOf, hasLocale, locales, ogLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/server";
+import { JsonLd, languageAlternates, organizationSchema, websiteSchema } from "@/lib/seo";
 import { site } from "@/lib/site";
-import "./globals.css";
+import "../globals.css";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -19,83 +23,102 @@ const fraunces = Fraunces({
   style: ["normal", "italic"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: {
-    default: `${site.name} | Water Wells, Mosques & Schools in Pakistan`,
-    template: `%s | ${site.name}`,
-  },
-  description: site.seoDescription,
-  keywords: [
-    "Hafsa Foundation",
-    "NGO Pakistan",
-    "charity Pakistan",
-    "donate Pakistan",
-    "water well donation Pakistan",
-    "build a mosque Pakistan",
-    "sadaqah jariyah",
-    "zakat donation Pakistan",
-    "Tharparkar water well",
-    "school construction Pakistan",
-    "medical camp Pakistan",
-    "orphan sponsorship Pakistan",
-    "ration drive Pakistan",
-  ],
-  applicationName: site.name,
-  authors: [{ name: site.name, url: site.url }],
-  creator: site.name,
-  publisher: site.name,
-  category: "nonprofit",
-  alternates: { canonical: "/" },
-  formatDetection: { telephone: false, email: false, address: false },
-  openGraph: {
-    type: "website",
-    locale: "en_PK",
-    url: "/",
-    siteName: site.name,
-    title: `${site.name} — ${site.tagline}`,
-    description: site.seoDescription,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${site.name} — ${site.tagline}`,
-    description: site.seoDescription,
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+// Arabic: Cairo for text and headings, Amiri (classic naskh) for the accent words.
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  display: "swap",
+  preload: false, // only needed on /ar pages, so English pages don't download it up front
+});
+
+const amiri = Amiri({
+  variable: "--font-amiri",
+  subsets: ["arabic"],
+  weight: ["400", "700"],
+  display: "swap",
+  preload: false,
+});
+
+export function generateStaticParams() {
+  return locales.map((lang) => ({ lang }));
+}
+
+export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const t = getDictionary(lang);
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: t.meta.homeTitle, template: `%s | ${t.name}` },
+    description: t.meta.description,
+    keywords: t.meta.keywords,
+    applicationName: t.name,
+    authors: [{ name: t.name, url: site.url }],
+    creator: t.name,
+    publisher: t.name,
+    category: "nonprofit",
+    alternates: languageAlternates(`/${lang}`),
+    formatDetection: { telephone: false, email: false, address: false },
+    openGraph: {
+      type: "website",
+      locale: ogLocale[lang],
+      alternateLocale: locales.filter((l) => l !== lang).map((l) => ogLocale[l]),
+      url: `/${lang}`,
+      siteName: t.name,
+      title: `${t.name} | ${t.tagline}`,
+      description: t.meta.description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${t.name} | ${t.tagline}`,
+      description: t.meta.description,
+    },
+    robots: {
       index: true,
       follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
     },
-  },
-  // Add the codes from Google Search Console / Bing Webmaster Tools as env vars.
-  verification: {
-    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
-    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
-      : undefined,
-  },
-  other: {
-    "geo.region": "PK",
-    "geo.placename": "Pakistan",
-  },
-};
+    // Add the codes from Google Search Console / Bing Webmaster Tools as env vars.
+    verification: {
+      google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+      other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+        ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+        : undefined,
+    },
+    other: {
+      "geo.region": "PK",
+      "geo.placename": "Pakistan",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: "#0f7047",
   colorScheme: "light",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = getDictionary(lang);
+
   return (
-    <html lang="en-PK" className={`${poppins.variable} ${fraunces.variable} antialiased`}>
+    <html
+      lang={lang}
+      dir={dirOf(lang)}
+      className={`${poppins.variable} ${fraunces.variable} ${cairo.variable} ${amiri.variable} antialiased`}
+    >
       <body className="min-h-full bg-cream font-sans text-ink">
-        <JsonLd data={[organizationSchema, websiteSchema]} />
-        <MotionProvider>{children}</MotionProvider>
+        <JsonLd data={[organizationSchema(lang), websiteSchema(lang)]} />
+        <I18nProvider lang={lang} t={t}>
+          <MotionProvider>{children}</MotionProvider>
+        </I18nProvider>
       </body>
     </html>
   );

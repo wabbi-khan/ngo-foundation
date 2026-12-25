@@ -1,11 +1,13 @@
-import { ArrowRight, ArrowUpRight, Building2, Clock, Heart, Mail, MapPin, Phone, Wallet } from "lucide-react";
-import { donation, navLinks, programs, site, whatsappLink } from "@/lib/site";
+import { ArrowUpRight, Building2, Clock, Heart, Mail, MapPin, Phone, Wallet } from "lucide-react";
+import { getI18n } from "@/i18n/server";
+import { donation, navIds, site, whatsappLink } from "@/lib/site";
+import { Arrow } from "./Arrow";
 import { FloatingShapes, Particles } from "./effects";
 import { FooterWordmark } from "./FooterWordmark";
 import { Logo } from "./Logo";
 import { Pattern } from "./Pattern";
 
-const socials = [
+const socials = (waText: string) => [
   {
     label: "Facebook",
     href: site.social.facebook,
@@ -23,15 +25,12 @@ const socials = [
   },
   {
     label: "WhatsApp",
-    href: whatsappLink(),
+    href: whatsappLink(waText),
     path: "M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3ZM12 21.8a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 1 1 12 21.8Zm0-21.6A11.8 11.8 0 0 0 1.9 18L.2 24l6.2-1.6A11.8 11.8 0 1 0 12 .2Z",
   },
 ];
 
-const donationMethods = [
-  { icon: Building2, title: "Bank transfer", text: `${donation.bank.bankName} · ${donation.bank.accountNumber}` },
-  { icon: Wallet, title: "JazzCash", text: donation.jazzcash.number },
-];
+
 
 function ColTitle({ children }: { children: React.ReactNode }) {
   return (
@@ -45,42 +44,48 @@ function ColTitle({ children }: { children: React.ReactNode }) {
 const linkClass =
   "group inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-brand-700";
 
-export function Footer() {
+export async function Footer() {
+  const { lang, t } = await getI18n();
+  const f = t.footer;
+  const navLinks = navIds.map((id, i) => ({ href: `/${lang}#${id}`, label: t.nav.items[i] }));
+  const donationMethods = [
+    { icon: Building2, title: f.bank, text: `${donation.bank.bankName} · ${donation.bank.accountNumber}` },
+    { icon: Wallet, title: f.jazzcash, text: donation.jazzcash.number },
+  ];
   return (
     <footer className="relative overflow-hidden bg-gradient-to-b from-white via-cream to-brand-50">
       {/* Decorative background */}
       <div aria-hidden className="grain absolute inset-0 opacity-60" />
-      <Pattern className="pointer-events-none absolute -right-40 top-1/3 h-[620px] w-[620px] animate-spin-slow text-brand-700/[0.05]" />
-      <Pattern className="pointer-events-none absolute -left-52 bottom-0 h-[520px] w-[520px] animate-spin-slow text-gold-500/[0.08]" />
+      <Pattern className="pointer-events-none absolute -end-40 top-1/3 h-[620px] w-[620px] animate-spin-slow text-brand-700/[0.05]" />
+      <Pattern className="pointer-events-none absolute -start-52 bottom-0 h-[520px] w-[520px] animate-spin-slow text-gold-500/[0.08]" />
       <Particles count={10} className="bg-brand-300/70" />
       <FloatingShapes set="cta" />
 
       <div className="relative">
-        <FooterWordmark text="Hafsa" />
+        <FooterWordmark text={f.wordmark} whole={lang === "ar"} />
 
         {/* Newsletter / connect strip */}
         <div className="mx-auto mt-10 max-w-6xl px-5">
           <div className="relative overflow-hidden rounded-[2rem] bg-brand-700 px-6 py-8 text-white sm:px-10">
-            <Pattern className="pointer-events-none absolute -right-16 -top-24 h-72 w-72 animate-spin-slow text-white/10" />
+            <Pattern className="pointer-events-none absolute -end-16 -top-24 h-72 w-72 animate-spin-slow text-white/10" />
             <div className="relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
               <div>
                 <p className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-                  Get project updates on{" "}
-                  <span className="font-serif font-medium italic text-gold-300">WhatsApp</span>
+                  {f.updatesBefore}{" "}
+                  <span className="font-serif font-medium italic text-gold-300">{f.updatesAccent}</span>
                 </p>
                 <p className="mt-2 max-w-md text-sm text-white/75">
-                  Photos and videos from our sites across Pakistan, straight to your phone. No spam,
-                  ever.
+                  {f.updatesText}
                 </p>
               </div>
               <a
-                href={whatsappLink("Assalam-o-Alaikum! Please add me to Hafsa Foundation project updates.")}
+                href={whatsappLink(t.whatsapp.updates)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex shrink-0 items-center gap-2 rounded-full bg-gold-400 px-6 py-3.5 font-semibold text-brand-900 transition-all hover:-translate-y-0.5 hover:bg-gold-300"
               >
-                Join updates
-                <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
+                {f.join}
+                <Arrow />
               </a>
             </div>
           </div>
@@ -91,13 +96,13 @@ export function Footer() {
           <div>
             <div className="flex items-center gap-2.5">
               <Logo className="h-11 w-11" />
-              <span className="font-display text-xl font-semibold text-brand-800">{site.name}</span>
+              <span className="font-display text-xl font-semibold text-brand-800">{t.name}</span>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
-              {site.tagline} Building wells, mosques and schools for communities across Pakistan.
+              {t.tagline} {f.about}
             </p>
             <ul className="mt-6 flex gap-2.5">
-              {socials.map((s) => (
+              {socials(t.whatsapp.default).map((s) => (
                 <li key={s.label}>
                   <a
                     href={s.href}
@@ -115,12 +120,12 @@ export function Footer() {
             </ul>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-xs text-muted ring-1 ring-ink/5">
               <span className="h-1.5 w-1.5 rounded-full bg-brand-500" />
-              {site.registration}
+              {t.registration}
             </p>
           </div>
 
-          <nav aria-label="Footer">
-            <ColTitle>Quick links</ColTitle>
+          <nav aria-label={f.quickLinks}>
+            <ColTitle>{f.quickLinks}</ColTitle>
             <ul className="mt-5 space-y-3">
               {navLinks.map((l) => (
                 <li key={l.href}>
@@ -133,12 +138,12 @@ export function Footer() {
             </ul>
           </nav>
 
-          <nav aria-label="Programs">
-            <ColTitle>Our programs</ColTitle>
+          <nav aria-label={f.programs}>
+            <ColTitle>{f.programs}</ColTitle>
             <ul className="mt-5 space-y-3">
-              {programs.map((p) => (
+              {t.programs.items.map((p) => (
                 <li key={p.title}>
-                  <a href="#programs" className={linkClass}>
+                  <a href={`/${lang}#programs`} className={linkClass}>
                     <span className="h-px w-0 bg-brand-500 transition-all duration-300 group-hover:w-3" />
                     {p.title}
                   </a>
@@ -148,19 +153,19 @@ export function Footer() {
           </nav>
 
           <div>
-            <ColTitle>Get in touch</ColTitle>
+            <ColTitle>{f.contact}</ColTitle>
             <address className="mt-5 space-y-3.5 text-sm not-italic text-muted">
               <p className="flex gap-3">
-                <MapPin size={18} className="mt-0.5 shrink-0 text-brand-500" /> {site.address}
+                <MapPin size={18} className="mt-0.5 shrink-0 text-brand-500" /> {t.address}
               </p>
               <a href={`mailto:${site.email}`} className="flex gap-3 hover:text-brand-700">
                 <Mail size={18} className="shrink-0 text-brand-500" /> {site.email}
               </a>
               <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex gap-3 hover:text-brand-700">
-                <Phone size={18} className="shrink-0 text-brand-500" /> {site.phone}
+                <Phone size={18} className="shrink-0 text-brand-500" /> <span dir="ltr">{site.phone}</span>
               </a>
               <p className="flex gap-3">
-                <Clock size={18} className="shrink-0 text-brand-500" /> Mon – Sat, 9:00 am – 6:00 pm
+                <Clock size={18} className="shrink-0 text-brand-500" /> {f.hours}
               </p>
             </address>
 
@@ -168,7 +173,7 @@ export function Footer() {
               {donationMethods.map((d) => (
                 <div
                   key={d.title}
-                  className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 ring-1 ring-ink/5 backdrop-blur transition-transform duration-300 hover:translate-x-1"
+                  className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 ring-1 ring-ink/5 backdrop-blur transition-transform duration-300 hover:translate-x-1 rtl:hover:-translate-x-1"
                 >
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
                     <d.icon size={17} />
@@ -187,14 +192,13 @@ export function Footer() {
         <div className="border-t border-brand-200/60">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-6 text-xs text-muted sm:flex-row">
             <p>
-              © {site.foundedYear}–2026 {site.name}. All rights reserved.
+              © {site.foundedYear}–2026 {t.name}. {f.rights}
             </p>
             <p className="inline-flex items-center gap-1.5">
-              Made with <Heart size={13} className="animate-pulse fill-rose-500 text-rose-500" /> for
-              Pakistan
+              {f.madeWith} <Heart size={13} className="animate-pulse fill-rose-500 text-rose-500" /> {f.forPakistan}
             </p>
             <a href="#top" className="group inline-flex items-center gap-1.5 font-medium text-brand-700">
-              Back to top
+              {f.backToTop}
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-ink/10 transition-transform duration-300 group-hover:-translate-y-1">
                 <ArrowUpRight size={14} className="-rotate-45" />
               </span>
