@@ -34,7 +34,7 @@ export function Navbar() {
         }`}
       >
         <Link href={`/${lang}`} className="flex items-center gap-2.5" aria-label={t.nav.homeAria}>
-          <Logo className="h-9 w-9" />
+          <Logo className="h-11 w-11" />
           <span className="font-display text-lg font-semibold tracking-tight text-brand-800">
             {t.name}
           </span>

@@ -9,6 +9,7 @@ import { site } from "./site";
 export const ogSize = { width: 1200, height: 630 };
 
 const poppinsBold = await readFile(join(process.cwd(), "assets/Poppins-Bold.ttf"));
+const logoSrc = `data:image/png;base64,${(await readFile(join(process.cwd(), "public/logo.png"))).toString("base64")}`;
 // Arabic-capable font (OFL) for the Arabic share images.
 const tajawalBold = await readFile(join(process.cwd(), "assets/Tajawal-Bold.ttf"));
 
@@ -54,11 +55,8 @@ export function renderOgImage(
 
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", alignItems: rtl ? "flex-end" : "flex-start", width: "100%" }}>
           <div style={{ display: "flex", flexDirection: rtl ? "row-reverse" : "row", alignItems: "center", gap: 18 }}>
-            <svg width="64" height="64" viewBox="0 0 40 40">
-              <rect width="40" height="40" rx="12" fill="#0f7047" />
-              <path d="M27.5 27.8A10 10 0 1 1 20.6 10a8 8 0 1 0 6.9 17.8Z" fill="#fbf8f1" />
-              <path d="M24.5 13.5c1.8 2.4 2.8 4.1 2.8 5.5a2.8 2.8 0 0 1-5.6 0c0-1.4 1-3.1 2.8-5.5Z" fill="#e7b746" />
-            </svg>
+            {/* eslint-disable-next-line @next/next/no-img-element -- share images are drawn by next/og, not the browser */}
+            <img src={logoSrc} width={76} height={76} alt="" />
             <div style={{ display: "flex", fontSize: 34, color: "#08452d" }}>
               <Words text={t.name} rtl={rtl} />
             </div>

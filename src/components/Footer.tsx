@@ -95,7 +95,7 @@ export async function Footer() {
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.1fr_1.4fr]">
           <div>
             <div className="flex items-center gap-2.5">
-              <Logo className="h-11 w-11" />
+              <Logo className="h-14 w-14" />
               <span className="font-display text-xl font-semibold text-brand-800">{t.name}</span>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">

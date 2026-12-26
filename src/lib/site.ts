@@ -6,8 +6,8 @@ export const site = {
   // Set NEXT_PUBLIC_SITE_URL in your hosting settings (e.g. https://www.hafsafoundation.org).
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.example.org").replace(/\/$/, ""),
   email: "info@example.org",
-  phone: "+92 300 0000000",
-  whatsapp: "923000000000", // international format, digits only
+  phone: "+92 300 9378544",
+  whatsapp: "923009378544", // international format, digits only
   foundedYear: 2014,
   social: {
     facebook: "https://facebook.com/",

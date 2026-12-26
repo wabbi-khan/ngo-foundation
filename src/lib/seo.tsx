@@ -27,9 +27,9 @@ export function organizationSchema(lang: Locale) {
     url: `${site.url}/${lang}`,
     logo: {
       "@type": "ImageObject",
-      url: `${site.url}/apple-icon`,
-      width: 180,
-      height: 180,
+      url: `${site.url}/logo.png`,
+      width: 512,
+      height: 512,
     },
     image: `${site.url}/${lang}/opengraph-image/default`,
     description: t.description,
