@@ -49,14 +49,14 @@ export function Process() {
             >
               <motion.span
                 initial={{ scale: 0.5, backgroundColor: "#ffffff" }}
-                whileInView={{ scale: 1, backgroundColor: "#0f7047" }}
+                whileInView={{ scale: 1, backgroundColor: "#0d5591" }}
                 viewport={{ once: true, margin: "-140px" }}
                 transition={{ type: "spring", stiffness: 260, damping: 18 }}
                 className="absolute -start-14 top-5 flex h-10 w-10 items-center justify-center rounded-full font-display text-sm font-semibold text-white ring-4 ring-cream"
               >
                 {String(i + 1).padStart(2, "0")}
               </motion.span>
-              <div className="rounded-3xl border border-ink/5 bg-white p-6 transition-all duration-500 hover:translate-x-1 rtl:hover:-translate-x-1 hover:shadow-[0_20px_50px_-30px_rgba(8,69,45,0.35)]">
+              <div className="rounded-3xl border border-ink/5 bg-white p-6 transition-all duration-500 hover:translate-x-1 rtl:hover:-translate-x-1 hover:shadow-[0_20px_50px_-30px_rgba(8,64,112,0.35)]">
                 <h3 className="font-display text-xl font-semibold">{s.title}</h3>
                 <p className="mt-2 leading-relaxed text-muted">{s.text}</p>
               </div>

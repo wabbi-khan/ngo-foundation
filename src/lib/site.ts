@@ -6,7 +6,7 @@ export const site = {
   // Set NEXT_PUBLIC_SITE_URL in your hosting settings (e.g. https://www.hafsafoundation.org).
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.example.org").replace(/\/$/, ""),
   email: "info@example.org",
-  phone: "+92 300 9378544",
+  phone: "+92 3009378544",
   whatsapp: "923009378544", // international format, digits only
   foundedYear: 2014,
   social: {
@@ -17,16 +17,17 @@ export const site = {
 };
 
 // Payment accounts shown on the donate page and in the footer.
-// TODO: replace every value below with your organisation's real account details.
 export const donation = {
   bank: {
-    bankName: "Meezan Bank Limited",
-    accountTitle: "Hafsa Foundation",
-    accountNumber: "0000-0000000000",
-    iban: "PK00MEZN0000000000000000",
-    branch: "Blue Area Branch, Islamabad",
-    swift: "MEZNPKKA",
+    bankName: "Bank Alfalah",
+    accountTitle: "WATER DRILLING STATION",
+    accountNumber: "03061010665524",
+    iban: "PK45ALFH0306001010665524",
+    branch: "Qasimabad Branch, Hyderabad",
+    branchCode: "0306",
+    swift: "ALFHPKKAXXX",
   },
+  // TODO: replace with your real JazzCash account.
   jazzcash: {
     accountTitle: "Hafsa Foundation",
     number: "0300 0000000",

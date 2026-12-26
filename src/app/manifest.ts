@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: t.meta.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#fbf8f1",
-    theme_color: "#0f7047",
+    background_color: "#f5f9fc",
+    theme_color: "#0d5591",
     lang: "en",
     categories: ["charity", "nonprofit"],
     icons: [

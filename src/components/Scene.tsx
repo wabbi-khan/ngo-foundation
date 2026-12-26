@@ -77,7 +77,7 @@ export function Scene() {
         <path d="M226 236 l5 -14 l5 14z" />
         <rect x="334" y="236" width="10" height="82" />
         <path d="M334 236 l5 -14 l5 14z" />
-        <path d="M276 318 v-22 a9 9 0 0 1 18 0 v22z" fill="#0b5a3a" opacity="0.7" />
+        <path d="M276 318 v-22 a9 9 0 0 1 18 0 v22z" fill="#0a4a80" opacity="0.7" />
       </g>
 
       {/* Near dunes */}
@@ -88,7 +88,7 @@ export function Scene() {
       <g transform="translate(70 300)">
         <rect x="18" y="-38" width="6" height="74" fill="#6b4a2b" />
         <rect x="96" y="-38" width="6" height="74" fill="#6b4a2b" />
-        <path d="M6 -44 L60 -70 L114 -44Z" fill="#0f7047" />
+        <path d="M6 -44 L60 -70 L114 -44Z" fill="#0d5591" />
         <rect x="24" y="-22" width="72" height="4" fill="#6b4a2b" />
         <motion.g
           initial={{ y: 0 }}

@@ -182,7 +182,7 @@ export function Hero() {
             initial={{ opacity: 0, scale: 0.92, rotate: -2 }}
             animate={{ opacity: 1, scale: 1, rotate: 0 }}
             transition={{ duration: 1.1, ease, delay: 0.4 }}
-            className="relative aspect-[4/5] overflow-hidden rounded-[2.25rem] shadow-[0_40px_80px_-20px_rgba(8,69,45,0.35)] ring-1 ring-ink/5"
+            className="relative aspect-[4/5] overflow-hidden rounded-[2.25rem] shadow-[0_40px_80px_-20px_rgba(8,64,112,0.35)] ring-1 ring-ink/5"
           >
             <Scene />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-900/70 to-transparent p-6 pt-20">

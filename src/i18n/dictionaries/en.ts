@@ -6,7 +6,7 @@ export const en = {
   tagline: "Building hope. Creating lasting impact.",
   description:
     "Hafsa Foundation builds water wells, mosques and schools, and runs medical camps and food drives in underserved communities across Pakistan, with full documentation and official handover of every project.",
-  address: "Office 12, Blue Area, Islamabad, Pakistan",
+  address: "Hyderabad, Sindh, Pakistan",
   registration: "Registered non-profit in Pakistan · Reg. No. 0000/00",
 
   meta: {
@@ -103,16 +103,12 @@ export const en = {
 
   regionsLabel: "Where we work",
   regions: [
-    "Sindh",
-    "Punjab",
-    "Khyber Pakhtunkhwa",
-    "Balochistan",
-    "Gilgit-Baltistan",
-    "Azad Kashmir",
-    "Islamabad",
+    "Khairpur",
+    "Sukkur",
     "Tharparkar",
-    "Cholistan",
-    "Swat Valley",
+    "Tando Jam",
+    "Matiari",
+    "Digri",
   ],
 
   statsLabel: "Our impact",
@@ -376,6 +372,7 @@ export const en = {
       accountNumber: "Account number",
       iban: "IBAN (also works with Raast)",
       branch: "Branch",
+      branchCode: "Branch code",
       swift: "SWIFT (for overseas transfers)",
       jazzNumber: "JazzCash number",
     },

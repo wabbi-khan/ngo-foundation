@@ -15,9 +15,9 @@ import {
 import { getI18n } from "@/i18n/server";
 import { JsonLd, webPageSchema } from "@/lib/seo";
 
-const CREAM = "#fbf8f1";
+const CREAM = "#f5f9fc";
 const WHITE = "#ffffff";
-const GREEN = "#08452d";
+const NAVY = "#084070";
 
 export default async function Home() {
   const { lang, t } = await getI18n();
@@ -38,9 +38,9 @@ export default async function Home() {
         <Programs />
         <WaveDivider bg={CREAM} fill={WHITE} flip />
         <Process />
-        <WaveDivider bg={CREAM} fill={GREEN} />
+        <WaveDivider bg={CREAM} fill={NAVY} />
         <WhyUs />
-        <WaveDivider bg={CREAM} fill={GREEN} flip />
+        <WaveDivider bg={CREAM} fill={NAVY} flip />
         <CallToAction />
       </main>
       <Footer />

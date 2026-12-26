@@ -148,7 +148,7 @@ export function ProjectsSlider() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, ease, delay: Math.min(i, 3) * 0.1 }}
-                className="group w-[78vw] shrink-0 overflow-hidden rounded-[2rem] bg-cream ring-1 ring-ink/5 transition-shadow duration-500 hover:shadow-[0_40px_80px_-40px_rgba(8,69,45,0.45)] sm:w-[400px]"
+                className="group w-[78vw] shrink-0 overflow-hidden rounded-[2rem] bg-cream ring-1 ring-ink/5 transition-shadow duration-500 hover:shadow-[0_40px_80px_-40px_rgba(8,64,112,0.45)] sm:w-[400px]"
               >
                 {/* Replace this block with a next/image photo of the project */}
                 <div

@@ -97,13 +97,16 @@ function Segmented<T extends string>({
   );
 }
 
+// Account numbers, IBANs and codes (e.g. "PK45 ALFH…", "0300 1234567") — not names like "WATER DRILLING STATION".
+const isCode = (v: string) => /^[\dA-Z-]+$/.test(v) || /^(?=.*\d)[\dA-Z\s-]+$/.test(v);
+
 function CopyRow({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   const { t } = useI18n();
   const copy = async () => {
     try {
       // Numbers and IBANs are copied without spaces; names are copied as written.
-      await navigator.clipboard.writeText(/^[\dA-Z\s-]+$/.test(value) ? value.replace(/[\s-]/g, "") : value);
+      await navigator.clipboard.writeText(isCode(value) ? value.replace(/[\s-]/g, "") : value);
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
     } catch {
@@ -114,7 +117,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
     <div className="flex items-center justify-between gap-3 border-b border-ink/5 py-3 last:border-0">
       <div className="min-w-0">
         <p className="text-xs text-muted">{label}</p>
-        <p dir="auto" className={`truncate text-[15px] font-semibold text-ink ${/^[\dA-Z\s-]+$/.test(value) ? "font-mono tracking-tight" : ""}`}>{value}</p>
+        <p dir="auto" className={`truncate text-[15px] font-semibold text-ink ${isCode(value) ? "font-mono tracking-tight" : ""}`}>{value}</p>
       </div>
       <button
         type="button"
@@ -218,7 +221,7 @@ export function DonateForm() {
   return (
     <div id="donate-form" className="grid scroll-mt-28 gap-8 lg:grid-cols-[1.45fr_1fr]">
       {/* ───── Left: form ───── */}
-      <div className="rounded-[2rem] bg-white p-5 shadow-[0_30px_80px_-40px_rgba(8,69,45,0.35)] ring-1 ring-ink/5 sm:p-8">
+      <div className="rounded-[2rem] bg-white p-5 shadow-[0_30px_80px_-40px_rgba(8,64,112,0.35)] ring-1 ring-ink/5 sm:p-8">
         {/* Progress */}
         <div className="mb-8 flex items-center gap-3 text-sm font-semibold">
           <span className={stage === "details" ? "text-brand-700" : "text-muted"}>{f.stepDonation}</span>
@@ -249,7 +252,7 @@ export function DonateForm() {
             >
               {/* Fund */}
               <fieldset className="space-y-4">
-                <legend className="contents">
+                <legend className="contents [&>p]:mb-6">
                   <StepLabel n={1}>{f.chooseFund}</StepLabel>
                 </legend>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
@@ -294,7 +297,7 @@ export function DonateForm() {
 
               {/* Type */}
               <fieldset className="space-y-4">
-                <legend className="contents">
+                <legend className="contents [&>p]:mb-6">
                   <StepLabel n={2}>{f.typeTitle}</StepLabel>
                 </legend>
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -321,7 +324,7 @@ export function DonateForm() {
 
               {/* Amount */}
               <fieldset className="space-y-4">
-                <legend className="contents">
+                <legend className="contents [&>p]:mb-6">
                   <StepLabel n={3}>{f.amountTitle}</StepLabel>
                 </legend>
                 <Segmented
@@ -407,7 +410,7 @@ export function DonateForm() {
 
               {/* Donor */}
               <fieldset className="space-y-4">
-                <legend className="contents">
+                <legend className="contents [&>p]:mb-6">
                   <StepLabel n={4}>{f.detailsTitle}</StepLabel>
                 </legend>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -526,6 +529,7 @@ export function DonateForm() {
                       <CopyRow label={f.rows.accountNumber} value={donation.bank.accountNumber} />
                       <CopyRow label={f.rows.iban} value={donation.bank.iban} />
                       <CopyRow label={f.rows.branch} value={donation.bank.branch} />
+                      <CopyRow label={f.rows.branchCode} value={donation.bank.branchCode} />
                       <CopyRow label={f.rows.swift} value={donation.bank.swift} />
                     </div>
                   ) : (

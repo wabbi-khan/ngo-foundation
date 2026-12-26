@@ -40,7 +40,8 @@ export function organizationSchema(lang: Locale) {
     address: {
       "@type": "PostalAddress",
       streetAddress: t.address,
-      addressLocality: "Islamabad",
+      addressLocality: "Hyderabad",
+      addressRegion: "Sindh",
       addressCountry: "PK",
     },
     areaServed: { "@type": "Country", name: "Pakistan" },

@@ -68,7 +68,8 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 export async function RegionsMarquee() {
   const { t } = await getI18n();
   const regions = t.regions;
-  const items = [...regions, ...regions];
+  // Two identical halves (each the list twice) so the loop is seamless even on wide screens.
+  const items = [...regions, ...regions, ...regions, ...regions];
   return (
     <section
       aria-label={t.regionsLabel}
@@ -107,7 +108,7 @@ export async function Stats() {
                 className={`group h-full rounded-3xl p-7 transition-transform duration-500 hover:-translate-y-1 ${
                   i === 0
                     ? "bg-brand-700 text-white"
-                    : "bg-white ring-1 ring-ink/5 shadow-[0_10px_40px_-20px_rgba(16,35,26,0.25)]"
+                    : "bg-white ring-1 ring-ink/5 shadow-[0_10px_40px_-20px_rgba(15,31,46,0.25)]"
                 }`}
               >
                 <span
@@ -233,7 +234,7 @@ export async function Programs() {
             const { title, text } = pg.items[i];
             return (
               <StaggerItem key={p.icon}>
-                <article className="group relative h-full overflow-hidden rounded-3xl border border-ink/5 bg-cream p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-brand-200 hover:bg-white hover:shadow-[0_30px_60px_-30px_rgba(8,69,45,0.35)]">
+                <article className="group relative h-full overflow-hidden rounded-3xl border border-ink/5 bg-cream p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-brand-200 hover:bg-white hover:shadow-[0_30px_60px_-30px_rgba(8,64,112,0.35)]">
                   <div className="absolute -end-12 -top-12 h-40 w-40 rounded-full bg-brand-100/0 transition-all duration-700 group-hover:scale-150 group-hover:bg-brand-100/60" />
                   <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm ring-1 ring-ink/5 transition-all duration-500 group-hover:rotate-[-8deg] group-hover:bg-brand-600 group-hover:text-white">
                     <Icon size={26} className="group-hover:animate-wiggle" />

@@ -36,15 +36,15 @@ export function renderOgImage(
           height: "100%",
           display: "flex",
           position: "relative",
-          background: "linear-gradient(135deg, #fbf8f1 0%, #ecf8f1 55%, #fbf0d4 100%)",
+          background: "linear-gradient(135deg, #f5f9fc 0%, #eef7fd 55%, #fbf0d4 100%)",
           fontFamily: rtl ? "Tajawal" : "Poppins",
-          color: "#10231a",
+          color: "#0f1f2e",
           padding: "64px 72px",
         }}
       >
         {/* Decorative geometric star */}
         <svg width="560" height="560" viewBox="-320 -320 640 640" style={{ position: "absolute", right: -140, top: -120, opacity: 0.12 }}>
-          <g fill="none" stroke="#0f7047" strokeWidth="6">
+          <g fill="none" stroke="#0d5591" strokeWidth="6">
             <rect x="-210" y="-210" width="420" height="420" />
             <rect x="-210" y="-210" width="420" height="420" transform="rotate(45)" />
             <circle r="297" />
@@ -57,13 +57,13 @@ export function renderOgImage(
           <div style={{ display: "flex", flexDirection: rtl ? "row-reverse" : "row", alignItems: "center", gap: 18 }}>
             {/* eslint-disable-next-line @next/next/no-img-element -- share images are drawn by next/og, not the browser */}
             <img src={logoSrc} width={76} height={76} alt="" />
-            <div style={{ display: "flex", fontSize: 34, color: "#08452d" }}>
+            <div style={{ display: "flex", fontSize: 34, color: "#084070" }}>
               <Words text={t.name} rtl={rtl} />
             </div>
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", alignItems: rtl ? "flex-end" : "flex-start" }}>
-            <div style={{ display: "flex", fontSize: 26, color: "#0f7047", letterSpacing: rtl ? 0 : 4, textTransform: "uppercase" }}>
+            <div style={{ display: "flex", fontSize: 26, color: "#0d5591", letterSpacing: rtl ? 0 : 4, textTransform: "uppercase" }}>
               <Words text={eyebrow} rtl={rtl} />
             </div>
             <div style={{ display: "flex", flexDirection: rtl ? "row-reverse" : "row", flexWrap: "wrap", fontSize: rtl ? 80 : 86, lineHeight: rtl ? 1.35 : 1.02, letterSpacing: rtl ? 0 : -3, marginTop: 14, maxWidth: 900 }}>
@@ -71,15 +71,15 @@ export function renderOgImage(
                 <Words text={title} rtl={rtl} />
                 &nbsp;
               </span>
-              <span style={{ color: "#0f7047", borderBottom: "10px solid #e7b746", paddingBottom: 2 }}>{accent}</span>
+              <span style={{ color: "#0d5591", borderBottom: "10px solid #e7b746", paddingBottom: 2 }}>{accent}</span>
             </div>
-            <div style={{ display: "flex", fontSize: 30, color: "#5b6b62", marginTop: 26 }}>
+            <div style={{ display: "flex", fontSize: 30, color: "#5a6b7a", marginTop: 26 }}>
               <Words text={subtitle} rtl={rtl} />
             </div>
           </div>
 
-          <div style={{ display: "flex", flexDirection: rtl ? "row-reverse" : "row", alignItems: "center", gap: 14, fontSize: 24, color: "#08452d" }}>
-            <div style={{ display: "flex", background: "#0f7047", color: "#fff", padding: "10px 24px", borderRadius: 999 }}>
+          <div style={{ display: "flex", flexDirection: rtl ? "row-reverse" : "row", alignItems: "center", gap: 14, fontSize: 24, color: "#084070" }}>
+            <div style={{ display: "flex", background: "#0d5591", color: "#fff", padding: "10px 24px", borderRadius: 999 }}>
               <Words text={t.meta.ogCta} rtl={rtl} />
             </div>
             <div style={{ display: "flex" }}>{site.url.replace(/^https?:\/\//, "")}</div>

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Amiri, Cairo, Fraunces, Poppins } from "next/font/google";
 import { MotionProvider } from "@/components/motion";
+import { ScrollToTop } from "@/components/ScrollToTop";
 import { I18nProvider } from "@/i18n/client";
 import { dirOf, hasLocale, locales, ogLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
@@ -99,7 +100,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
 }
 
 export const viewport: Viewport = {
-  themeColor: "#0f7047",
+  themeColor: "#0d5591",
   colorScheme: "light",
 };
 
@@ -112,11 +113,14 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
     <html
       lang={lang}
       dir={dirOf(lang)}
+      // Smooth scrolling is for in-page links only; page changes jump straight to the top.
+      data-scroll-behavior="smooth"
       className={`${poppins.variable} ${fraunces.variable} ${cairo.variable} ${amiri.variable} antialiased`}
     >
       <body className="min-h-full bg-cream font-sans text-ink">
         <JsonLd data={[organizationSchema(lang), websiteSchema(lang)]} />
         <I18nProvider lang={lang} t={t}>
+          <ScrollToTop />
           <MotionProvider>{children}</MotionProvider>
         </I18nProvider>
       </body>

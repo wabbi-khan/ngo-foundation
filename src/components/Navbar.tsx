@@ -29,7 +29,7 @@ export function Navbar() {
         aria-label={t.nav.label}
         className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-3 transition-all duration-500 sm:px-6 ${
           scrolled
-            ? "border border-ink/5 bg-white/80 shadow-[0_8px_30px_rgba(16,35,26,0.08)] backdrop-blur-xl"
+            ? "border border-ink/5 bg-white/80 shadow-[0_8px_30px_rgba(15,31,46,0.08)] backdrop-blur-xl"
             : "border border-transparent bg-transparent"
         }`}
       >

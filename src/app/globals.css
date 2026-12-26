@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #fbf8f1;
-  --color-ink: #10231a;
-  --color-muted: #5b6b62;
+  --color-cream: #f5f9fc;
+  --color-ink: #0f1f2e;
+  --color-muted: #5a6b7a;
 
-  --color-brand-50: #ecf8f1;
-  --color-brand-100: #d2efdf;
-  --color-brand-200: #a6dec0;
-  --color-brand-300: #6fc59a;
-  --color-brand-400: #3ea774;
-  --color-brand-500: #1d8a58;
-  --color-brand-600: #0f7047;
-  --color-brand-700: #0b5a3a;
-  --color-brand-800: #08452d;
-  --color-brand-900: #052f1f;
+  --color-brand-50: #eef7fd;
+  --color-brand-100: #d9eefb;
+  --color-brand-200: #b5dff6;
+  --color-brand-300: #88c8f0;
+  --color-brand-400: #4fa6dc;
+  --color-brand-500: #2381c2;
+  --color-brand-600: #0d5591;
+  --color-brand-700: #0a4a80;
+  --color-brand-800: #084070;
+  --color-brand-900: #052b4d;
 
   --color-gold-100: #fbf0d4;
   --color-gold-300: #f0cd73;
@@ -85,7 +85,7 @@ body {
 }
 
 .grain {
-  background-image: radial-gradient(rgba(16, 35, 26, 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 31, 46, 0.06) 1px, transparent 1px);
   background-size: 22px 22px;
 }
 

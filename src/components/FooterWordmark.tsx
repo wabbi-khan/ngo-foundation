@@ -84,7 +84,7 @@ export function FooterWordmark({ text, whole = false }: { text: string; whole?: 
           className={`${textClass} ${lineClass} pointer-events-none absolute -left-[0.15em] -top-[0.25em] px-[0.15em] py-[0.25em] bg-clip-text text-transparent transition-opacity duration-500`}
           style={{
             backgroundImage:
-              "radial-gradient(circle min(28vw,400px) at calc(var(--mx,50%) + 0.15em) calc(var(--my,50%) + 0.25em), rgba(231,183,70,0.95) 0%, rgba(29,138,88,0.85) 40%, rgba(15,112,71,0.25) 65%, transparent 80%)",
+              "radial-gradient(circle min(28vw,400px) at calc(var(--mx,50%) + 0.15em) calc(var(--my,50%) + 0.25em), rgba(231,183,70,0.95) 0%, rgba(35,129,194,0.85) 40%, rgba(13,85,145,0.25) 65%, transparent 80%)",
             opacity: "var(--spot,0)",
           }}
         >
