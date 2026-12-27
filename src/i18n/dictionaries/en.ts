@@ -221,6 +221,7 @@ export const en = {
     nextAccent: "next.",
     nextText: "Choose a well, masjid, school or camp, and we'll build it in your name or for a loved one.",
     startProject: "Start a project",
+    flipHint: "tap or press Enter to read more",
     keepScrolling: "Keep scrolling →",
   },
 

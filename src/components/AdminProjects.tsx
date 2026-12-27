@@ -31,6 +31,7 @@ import {
   type Project,
   type ProjectStatus,
   type ProjectText,
+  DESCRIPTION_MAX,
 } from "@/lib/projects-shared";
 import type { ProgramIcon } from "@/lib/site";
 import { categoryNames, inputClass, kb, toWebp, upload } from "./admin-shared";
@@ -45,7 +46,7 @@ const icons: Record<ProgramIcon, typeof Droplets> = {
 };
 
 const statusNames: Record<ProjectStatus, string> = { completed: "Completed", inProgress: "In progress" };
-const emptyText: ProjectText = { title: "", location: "", impact: "" };
+const emptyText: ProjectText = { title: "", location: "", impact: "", description: "" };
 
 const newProject = (): Project => ({
   id: `p-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
@@ -207,6 +208,7 @@ export function AdminProjects({
                       {statusNames[p.status]}
                     </span>
                     <span className="rounded-full bg-brand-50 px-2 py-0.5 text-brand-700">{categoryNames[p.category]}</span>
+                    {p.en.description && <span className="rounded-full bg-cream px-2 py-0.5 text-ink/70 ring-1 ring-ink/10">Flips to description</span>}
                     {!p.ar.title && <span className="rounded-full bg-gold-100 px-2 py-0.5 text-brand-900">No Arabic text</span>}
                   </div>
                 </div>
@@ -579,6 +581,14 @@ function ProjectEditor({
                 value={draft.en.impact}
                 onChange={(v) => setText("en", "impact", v)}
               />
+              <TextField
+                multiline
+                label="Description (optional)"
+                maxLength={DESCRIPTION_MAX}
+                placeholder="A few sentences about the project. Shown when visitors hover or tap the card on the homepage."
+                value={draft.en.description}
+                onChange={(v) => setText("en", "description", v)}
+              />
             </fieldset>
 
             <fieldset className="space-y-3">
@@ -588,6 +598,14 @@ function ProjectEditor({
               <TextField rtl label="عنوان المشروع" maxLength={80} value={draft.ar.title} onChange={(v) => setText("ar", "title", v)} />
               <TextField rtl label="الموقع" maxLength={80} value={draft.ar.location} onChange={(v) => setText("ar", "location", v)} />
               <TextField rtl label="الأثر" maxLength={120} value={draft.ar.impact} onChange={(v) => setText("ar", "impact", v)} />
+              <TextField
+                rtl
+                multiline
+                label="الوصف"
+                maxLength={DESCRIPTION_MAX}
+                value={draft.ar.description}
+                onChange={(v) => setText("ar", "description", v)}
+              />
             </fieldset>
           </div>
         </div>
@@ -636,8 +654,10 @@ function TextField({
   maxLength,
   placeholder,
   rtl,
+  multiline,
   ref,
 }: {
+  multiline?: boolean;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -658,15 +678,26 @@ function TextField({
           {value.length}/{maxLength}
         </span>
       </span>
-      <input
-        ref={ref}
-        value={value}
-        required={required}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        className={inputClass}
-      />
+      {multiline ? (
+        <textarea
+          value={value}
+          rows={4}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          className={`${inputClass} resize-y leading-relaxed`}
+        />
+      ) : (
+        <input
+          ref={ref}
+          value={value}
+          required={required}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          className={inputClass}
+        />
+      )}
     </label>
   );
 }

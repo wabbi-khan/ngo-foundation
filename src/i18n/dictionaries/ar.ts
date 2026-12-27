@@ -214,6 +214,7 @@ export const ar: Dictionary = {
     nextAccent: "التالي",
     nextText: "اختر بئرًا أو مسجدًا أو مدرسة أو مخيمًا، وسنبنيه باسمك أو باسم من تحب.",
     startProject: "ابدأ مشروعك",
+    flipHint: "انقر أو اضغط Enter لقراءة المزيد",
     keepScrolling: "← تابع التمرير",
   },
 

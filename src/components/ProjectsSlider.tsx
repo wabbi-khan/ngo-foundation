@@ -14,6 +14,7 @@ import {
   HeartHandshake,
   Landmark,
   MapPin,
+  RotateCw,
   School,
   Stethoscope,
   Wheat,
@@ -47,6 +48,9 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
   const [active, setActive] = useState(0);
   // Photos that failed to load (e.g. deleted in Cloudinary) fall back to the illustration.
   const [broken, setBroken] = useState<string[]>([]);
+  // Card turned over by tap or keyboard (mouse users flip by hovering).
+  const [flipped, setFlipped] = useState<string | null>(null);
+  const toggle = (id: string) => setFlipped((f) => (f === id ? null : id));
   const { t, rtl, lang } = useI18n();
   const loader = useCallback<ImageLoader>(({ src, width }) => cloudinaryUrl(cloud, src, width), [cloud]);
   const pt = t.projects;
@@ -148,6 +152,8 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
           {projects.map((p, i) => {
             const Icon = icons[p.category];
             const text = projectText(p, lang);
+            const hasDescription = Boolean(text.description);
+            const isFlipped = hasDescription && flipped === p.id;
             return (
               <motion.article
                 key={p.id}
@@ -155,58 +161,115 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, ease, delay: Math.min(i, 3) * 0.1 }}
-                className="group w-[78vw] shrink-0 overflow-hidden rounded-[2rem] bg-cream ring-1 ring-ink/5 transition-shadow duration-500 hover:shadow-[0_40px_80px_-40px_rgba(8,64,112,0.45)] sm:w-[400px]"
+                // Cards with a description flip over on hover (mouse) or tap / Enter (touch, keyboard).
+                tabIndex={hasDescription ? 0 : undefined}
+                aria-label={hasDescription ? `${text.title}: ${pt.flipHint}` : undefined}
+                onPointerUp={(e) => hasDescription && e.pointerType !== "mouse" && toggle(p.id)}
+                onKeyDown={(e) => {
+                  if (hasDescription && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    toggle(p.id);
+                  }
+                }}
+                className={`group w-[78vw] shrink-0 rounded-[2rem] [perspective:1600px] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40 sm:w-[400px] ${
+                  hasDescription ? "cursor-pointer" : ""
+                }`}
               >
                 <div
-                  className={`relative h-[min(34vh,280px)] overflow-hidden bg-gradient-to-br ${projectTones[p.category]}`}
+                  className={`relative h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d] motion-reduce:transition-none ${
+                    hasDescription ? `group-hover:[transform:rotateY(180deg)] ${isFlipped ? "[transform:rotateY(180deg)]" : ""}` : ""
+                  }`}
                 >
-                  <div className="absolute inset-0 flex items-center justify-center transition-transform duration-700 ease-out group-hover:scale-110">
-                    <Icon size={96} strokeWidth={0.9} className="text-brand-700/40" />
-                  </div>
-                  {p.image && !broken.includes(p.image.id) ? (
-                    <>
-                      <Image
-                        loader={loader}
-                        src={p.image.id}
-                        alt={text.title}
-                        fill
-                        sizes="(min-width: 640px) 400px, 78vw"
-                        onError={() => setBroken((b) => [...b, p.image!.id])}
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                      />
-                      {/* Keeps the badges and number readable on any photo */}
-                      <span className="absolute inset-0 bg-gradient-to-t from-brand-900/55 via-transparent to-brand-900/25" />
-                    </>
-                  ) : (
-                    <Pattern className="absolute -bottom-20 -end-20 h-64 w-64 text-brand-800/10 transition-transform duration-[1.5s] group-hover:rotate-45" />
-                  )}
-                  <span
-                    className={`absolute start-5 top-5 rounded-full px-3 py-1 text-xs font-semibold ${
-                      p.status === "completed"
-                        ? "bg-brand-600 text-white"
-                        : "bg-gold-400 text-brand-900"
-                    }`}
+                  {/* Front */}
+                  <div
+                    aria-hidden={isFlipped || undefined}
+                    className="h-full overflow-hidden rounded-[2rem] bg-cream ring-1 ring-ink/5 transition-shadow duration-500 [backface-visibility:hidden] group-hover:shadow-[0_40px_80px_-40px_rgba(8,64,112,0.45)]"
                   >
-                    {pt.status[p.status]}
-                  </span>
-                  <span className="absolute end-5 top-5 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-ink backdrop-blur">
-                    {p.year}
-                  </span>
-                  <span className="absolute bottom-4 start-5 font-display text-6xl font-bold text-white/70">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                </div>
-                <div className="p-6 sm:p-7">
-                  <p className="flex items-center gap-1.5 text-sm text-muted">
-                    <MapPin size={15} className="text-brand-500" /> {text.location}
-                  </p>
-                  <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">{text.title}</h3>
-                  <div className="mt-4 flex items-center justify-between gap-4 border-t border-ink/5 pt-4">
-                    <p className="text-sm font-medium text-brand-700">{text.impact}</p>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-ink/10 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600">
-                      <ArrowRight size={17} className="transition-transform duration-300 rtl:-scale-x-100 group-hover:-rotate-45 rtl:group-hover:rotate-45" />
-                    </span>
+                    <div
+                      className={`relative h-[min(34vh,280px)] overflow-hidden bg-gradient-to-br ${projectTones[p.category]}`}
+                    >
+                      <div className="absolute inset-0 flex items-center justify-center transition-transform duration-700 ease-out group-hover:scale-110">
+                        <Icon size={96} strokeWidth={0.9} className="text-brand-700/40" />
+                      </div>
+                      {p.image && !broken.includes(p.image.id) ? (
+                        <>
+                          <Image
+                            loader={loader}
+                            src={p.image.id}
+                            alt={text.title}
+                            fill
+                            sizes="(min-width: 640px) 400px, 78vw"
+                            onError={() => setBroken((b) => [...b, p.image!.id])}
+                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                          />
+                          {/* Keeps the badges and number readable on any photo */}
+                          <span className="absolute inset-0 bg-gradient-to-t from-brand-900/55 via-transparent to-brand-900/25" />
+                        </>
+                      ) : (
+                        <Pattern className="absolute -bottom-20 -end-20 h-64 w-64 text-brand-800/10 transition-transform duration-[1.5s] group-hover:rotate-45" />
+                      )}
+                      <span
+                        className={`absolute start-5 top-5 rounded-full px-3 py-1 text-xs font-semibold ${
+                          p.status === "completed"
+                            ? "bg-brand-600 text-white"
+                            : "bg-gold-400 text-brand-900"
+                        }`}
+                      >
+                        {pt.status[p.status]}
+                      </span>
+                      <span className="absolute end-5 top-5 rounded-full bg-white/70 px-3 py-1 text-xs font-semibold text-ink backdrop-blur">
+                        {p.year}
+                      </span>
+                      <span className="absolute bottom-4 start-5 font-display text-6xl font-bold text-white/70">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <div className="p-6 sm:p-7">
+                      <p className="flex items-center gap-1.5 text-sm text-muted">
+                        <MapPin size={15} className="text-brand-500" /> {text.location}
+                      </p>
+                      <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight">{text.title}</h3>
+                      <div className="mt-4 flex items-center justify-between gap-4 border-t border-ink/5 pt-4">
+                        <p className="text-sm font-medium text-brand-700">{text.impact}</p>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-ink/10 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600">
+                          {hasDescription ? (
+                            <RotateCw size={16} aria-hidden className="transition-transform duration-500 group-hover:rotate-180" />
+                          ) : (
+                            <ArrowRight size={17} className="transition-transform duration-300 rtl:-scale-x-100 group-hover:-rotate-45 rtl:group-hover:rotate-45" />
+                          )}
+                        </span>
+                      </div>
+                    </div>
                   </div>
+
+                  {/* Back: the description */}
+                  {hasDescription && (
+                    <div
+                      aria-hidden={!isFlipped || undefined}
+                      className="absolute inset-0 flex flex-col overflow-hidden rounded-[2rem] bg-brand-700 p-7 text-white shadow-[0_40px_80px_-40px_rgba(8,64,112,0.6)] [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                    >
+                      <Pattern className="pointer-events-none absolute -bottom-24 -end-24 h-72 w-72 text-white/[0.06]" />
+                      <Icon size={120} strokeWidth={0.8} className="pointer-events-none absolute -end-4 -top-4 text-white/[0.07]" />
+                      <div className="relative flex items-center gap-2 text-xs font-semibold">
+                        <span
+                          className={`rounded-full px-3 py-1 ${p.status === "completed" ? "bg-white/15 text-white" : "bg-gold-400 text-brand-900"}`}
+                        >
+                          {pt.status[p.status]}
+                        </span>
+                        <span className="rounded-full bg-white/10 px-3 py-1">{p.year}</span>
+                      </div>
+                      <h3 className="relative mt-5 font-display text-2xl font-semibold tracking-tight">{text.title}</h3>
+                      <p className="relative mt-1.5 flex items-center gap-1.5 text-sm text-white/70">
+                        <MapPin size={14} className="shrink-0 text-gold-300" /> {text.location}
+                      </p>
+                      <p className="relative mt-4 min-h-0 flex-1 overflow-y-auto whitespace-pre-line pe-1 text-[15px] leading-relaxed text-white/85">
+                        {text.description}
+                      </p>
+                      {text.impact && (
+                        <p className="relative mt-4 border-t border-white/15 pt-4 text-sm font-semibold text-gold-300">{text.impact}</p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </motion.article>
             );

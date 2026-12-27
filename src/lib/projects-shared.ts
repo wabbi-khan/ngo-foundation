@@ -9,7 +9,14 @@ export const projectCategories: ProgramIcon[] = ["droplets", "landmark", "school
 export const projectStatuses = ["completed", "inProgress"] as const;
 export type ProjectStatus = (typeof projectStatuses)[number];
 
-export type ProjectText = { title: string; location: string; impact: string };
+export type ProjectText = {
+  title: string;
+  location: string;
+  impact: string;
+  /** Optional longer text, shown on the back of the homepage card. */
+  description: string;
+};
+export const DESCRIPTION_MAX = 400;
 
 export type Project = {
   id: string;
@@ -40,13 +47,24 @@ export function projectText(p: Project, lang: string): ProjectText {
     title: p.ar.title || p.en.title,
     location: p.ar.location || p.en.location,
     impact: p.ar.impact || p.en.impact,
+    description: p.ar.description || p.en.description,
   };
 }
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+// Keeps line breaks (up to one blank line) so descriptions can have paragraphs.
+const para = (v: unknown, max: number) =>
+  typeof v === "string"
+    ? v.replace(/\r/g, "").replace(/[^\S\n]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max)
+    : "";
 const text = (v: unknown): ProjectText => {
   const o = (v ?? {}) as Record<string, unknown>;
-  return { title: str(o.title, 80), location: str(o.location, 80), impact: str(o.impact, 120) };
+  return {
+    title: str(o.title, 80),
+    location: str(o.location, 80),
+    impact: str(o.impact, 120),
+    description: para(o.description, DESCRIPTION_MAX),
+  };
 };
 
 /**
