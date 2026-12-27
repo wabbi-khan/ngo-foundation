@@ -13,6 +13,8 @@ import {
   WhyUs,
 } from "@/components/Sections";
 import { getI18n } from "@/i18n/server";
+import { cloudName } from "@/lib/gallery";
+import { getProjects } from "@/lib/projects";
 import { JsonLd, webPageSchema } from "@/lib/seo";
 
 const CREAM = "#f5f9fc";
@@ -21,6 +23,7 @@ const NAVY = "#084070";
 
 export default async function Home() {
   const { lang, t } = await getI18n();
+  const { projects } = await getProjects();
   return (
     <>
       <JsonLd data={webPageSchema(lang, `/${lang}`, t.meta.homeTitle, t.meta.description)} />
@@ -28,7 +31,7 @@ export default async function Home() {
       <main>
         <Hero />
         <WaveDivider bg={CREAM} fill={WHITE} />
-        <ProjectsSlider />
+        <ProjectsSlider projects={projects} cloud={cloudName} />
         <WaveDivider bg={CREAM} fill={WHITE} flip />
         <RegionsMarquee />
         <Stats />

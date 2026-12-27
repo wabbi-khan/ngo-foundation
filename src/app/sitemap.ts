@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 const pages = [
   { path: "", changeFrequency: "weekly" as const, priority: 1 },
   { path: "/donate", changeFrequency: "monthly" as const, priority: 0.9 },
+  { path: "/gallery", changeFrequency: "weekly" as const, priority: 0.7 },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

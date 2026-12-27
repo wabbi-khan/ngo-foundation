@@ -18,9 +18,12 @@ import {
   Stethoscope,
   Wheat,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import Image, { type ImageLoader } from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/client";
-import { projects, whatsappLink, type ProgramIcon } from "@/lib/site";
+import { cloudinaryUrl } from "@/lib/gallery-shared";
+import { projectText, projectTones, type Project } from "@/lib/projects-shared";
+import { whatsappLink, type ProgramIcon } from "@/lib/site";
 import { Arrow } from "./Arrow";
 import { Pattern } from "./Pattern";
 
@@ -35,13 +38,17 @@ const icons: Record<ProgramIcon, typeof Droplets> = {
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function ProjectsSlider() {
+/** The homepage projects, managed by the owner from the admin page. */
+export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const distance = useMotionValue(0);
   const [height, setHeight] = useState<string>("320vh");
   const [active, setActive] = useState(0);
-  const { t, rtl } = useI18n();
+  // Photos that failed to load (e.g. deleted in Cloudinary) fall back to the illustration.
+  const [broken, setBroken] = useState<string[]>([]);
+  const { t, rtl, lang } = useI18n();
+  const loader = useCallback<ImageLoader>(({ src, width }) => cloudinaryUrl(cloud, src, width), [cloud]);
   const pt = t.projects;
 
   // Measure how far the track needs to travel; the section is made exactly
@@ -74,7 +81,7 @@ export function ProjectsSlider() {
   const bar = useTransform(smooth, [0, 1], ["0%", "100%"]);
 
   useMotionValueEvent(scrollYProgress, "change", (p) =>
-    setActive(Math.min(projects.length - 1, Math.floor(p * projects.length))),
+    setActive(Math.max(0, Math.min(projects.length - 1, Math.floor(p * projects.length)))),
   );
 
   return (
@@ -139,25 +146,40 @@ export function ProjectsSlider() {
           className="relative mt-10 flex w-max gap-6 px-5 will-change-transform sm:mt-12 xl:px-[calc((100vw-72rem)/2+1.25rem)]"
         >
           {projects.map((p, i) => {
-            const Icon = icons[p.icon];
-            const text = pt.items[i];
+            const Icon = icons[p.category];
+            const text = projectText(p, lang);
             return (
               <motion.article
-                key={i}
+                key={p.id}
                 initial={{ opacity: 0, y: 60 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8, ease, delay: Math.min(i, 3) * 0.1 }}
                 className="group w-[78vw] shrink-0 overflow-hidden rounded-[2rem] bg-cream ring-1 ring-ink/5 transition-shadow duration-500 hover:shadow-[0_40px_80px_-40px_rgba(8,64,112,0.45)] sm:w-[400px]"
               >
-                {/* Replace this block with a next/image photo of the project */}
                 <div
-                  className={`relative h-[min(34vh,280px)] overflow-hidden bg-gradient-to-br ${p.tone}`}
+                  className={`relative h-[min(34vh,280px)] overflow-hidden bg-gradient-to-br ${projectTones[p.category]}`}
                 >
                   <div className="absolute inset-0 flex items-center justify-center transition-transform duration-700 ease-out group-hover:scale-110">
                     <Icon size={96} strokeWidth={0.9} className="text-brand-700/40" />
                   </div>
-                  <Pattern className="absolute -bottom-20 -end-20 h-64 w-64 text-brand-800/10 transition-transform duration-[1.5s] group-hover:rotate-45" />
+                  {p.image && !broken.includes(p.image.id) ? (
+                    <>
+                      <Image
+                        loader={loader}
+                        src={p.image.id}
+                        alt={text.title}
+                        fill
+                        sizes="(min-width: 640px) 400px, 78vw"
+                        onError={() => setBroken((b) => [...b, p.image!.id])}
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                      />
+                      {/* Keeps the badges and number readable on any photo */}
+                      <span className="absolute inset-0 bg-gradient-to-t from-brand-900/55 via-transparent to-brand-900/25" />
+                    </>
+                  ) : (
+                    <Pattern className="absolute -bottom-20 -end-20 h-64 w-64 text-brand-800/10 transition-transform duration-[1.5s] group-hover:rotate-45" />
+                  )}
                   <span
                     className={`absolute start-5 top-5 rounded-full px-3 py-1 text-xs font-semibold ${
                       p.status === "completed"

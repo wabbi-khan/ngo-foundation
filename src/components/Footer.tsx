@@ -1,4 +1,14 @@
-import { ArrowUpRight, Building2, Clock, Heart, Mail, MapPin, Phone, Wallet } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowUpRight,
+  Building2,
+  Clock,
+  Heart,
+  Mail,
+  MapPin,
+  Phone,
+  Wallet,
+} from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { donation, navIds, site, whatsappLink } from "@/lib/site";
 import { Arrow } from "./Arrow";
@@ -30,8 +40,6 @@ const socials = (waText: string) => [
   },
 ];
 
-
-
 function ColTitle({ children }: { children: React.ReactNode }) {
   return (
     <p className="flex items-center gap-2 font-display text-base font-semibold text-ink">
@@ -47,9 +55,17 @@ const linkClass =
 export async function Footer() {
   const { lang, t } = await getI18n();
   const f = t.footer;
-  const navLinks = navIds.map((id, i) => ({ href: `/${lang}#${id}`, label: t.nav.items[i] }));
+  const navLinks = navIds.map((id, i) => ({
+    href: `/${lang}#${id}`,
+    label: t.nav.items[i],
+  }));
+  navLinks.splice(6, 0, { href: `/${lang}/gallery`, label: t.nav.gallery });
   const donationMethods = [
-    { icon: Building2, title: f.bank, text: `${donation.bank.bankName} · ${donation.bank.accountNumber}` },
+    {
+      icon: Building2,
+      title: f.bank,
+      text: `${donation.bank.bankName} · ${donation.bank.accountNumber}`,
+    },
     { icon: Wallet, title: f.jazzcash, text: donation.jazzcash.number },
   ];
   return (
@@ -72,7 +88,9 @@ export async function Footer() {
               <div>
                 <p className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
                   {f.updatesBefore}{" "}
-                  <span className="font-serif font-medium italic text-gold-300">{f.updatesAccent}</span>
+                  <span className="font-serif font-medium italic text-gold-300">
+                    {f.updatesAccent}
+                  </span>
                 </p>
                 <p className="mt-2 max-w-md text-sm text-white/75">
                   {f.updatesText}
@@ -96,7 +114,9 @@ export async function Footer() {
           <div>
             <div className="flex items-center gap-2.5">
               <Logo className="h-14 w-14" />
-              <span className="font-display text-xl font-semibold text-brand-800">{t.name}</span>
+              <span className="font-display text-xl font-semibold text-brand-800">
+                {t.name}
+              </span>
             </div>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted">
               {t.tagline} {f.about}
@@ -111,7 +131,11 @@ export async function Footer() {
                     aria-label={s.label}
                     className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-brand-700 shadow-sm ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:rotate-6 hover:bg-brand-600 hover:text-white"
                   >
-                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] fill-current" aria-hidden>
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="h-[18px] w-[18px] fill-current"
+                      aria-hidden
+                    >
                       <path d={s.path} />
                     </svg>
                   </a>
@@ -129,10 +153,10 @@ export async function Footer() {
             <ul className="mt-5 space-y-3">
               {navLinks.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className={linkClass}>
+                  <Link href={l.href} className={linkClass}>
                     <span className="h-px w-0 bg-brand-500 transition-all duration-300 group-hover:w-3" />
                     {l.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -143,10 +167,10 @@ export async function Footer() {
             <ul className="mt-5 space-y-3">
               {t.programs.items.map((p) => (
                 <li key={p.title}>
-                  <a href={`/${lang}#programs`} className={linkClass}>
+                  <Link href={`/${lang}#programs`} className={linkClass}>
                     <span className="h-px w-0 bg-brand-500 transition-all duration-300 group-hover:w-3" />
                     {p.title}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -156,16 +180,26 @@ export async function Footer() {
             <ColTitle>{f.contact}</ColTitle>
             <address className="mt-5 space-y-3.5 text-sm not-italic text-muted">
               <p className="flex gap-3">
-                <MapPin size={18} className="mt-0.5 shrink-0 text-brand-500" /> {t.address}
+                <MapPin size={18} className="mt-0.5 shrink-0 text-brand-500" />{" "}
+                {t.address}
               </p>
-              <a href={`mailto:${site.email}`} className="flex gap-3 hover:text-brand-700">
-                <Mail size={18} className="shrink-0 text-brand-500" /> {site.email}
+              <a
+                href={`mailto:${site.email}`}
+                className="flex gap-3 hover:text-brand-700"
+              >
+                <Mail size={18} className="shrink-0 text-brand-500" />{" "}
+                {site.email}
               </a>
-              <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="flex gap-3 hover:text-brand-700">
-                <Phone size={18} className="shrink-0 text-brand-500" /> <span dir="ltr">{site.phone}</span>
+              <a
+                href={`tel:${site.phone.replace(/\s/g, "")}`}
+                className="flex gap-3 hover:text-brand-700"
+              >
+                <Phone size={18} className="shrink-0 text-brand-500" />{" "}
+                <span dir="ltr">{site.phone}</span>
               </a>
               <p className="flex gap-3">
-                <Clock size={18} className="shrink-0 text-brand-500" /> {f.hours}
+                <Clock size={18} className="shrink-0 text-brand-500" />{" "}
+                {f.hours}
               </p>
             </address>
 
@@ -195,9 +229,17 @@ export async function Footer() {
               © {site.foundedYear}–2026 {t.name}. {f.rights}
             </p>
             <p className="inline-flex items-center gap-1.5">
-              {f.madeWith} <Heart size={13} className="animate-pulse fill-rose-500 text-rose-500" /> {f.forPakistan}
+              {f.madeWith}{" "}
+              <Heart
+                size={13}
+                className="animate-pulse fill-rose-500 text-rose-500"
+              />{" "}
+              {f.forPakistan}
             </p>
-            <a href="#top" className="group inline-flex items-center gap-1.5 font-medium text-brand-700">
+            <a
+              href="#top"
+              className="group inline-flex items-center gap-1.5 font-medium text-brand-700"
+            >
               {f.backToTop}
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white ring-1 ring-ink/10 transition-transform duration-300 group-hover:-translate-y-1">
                 <ArrowUpRight size={14} className="-rotate-45" />

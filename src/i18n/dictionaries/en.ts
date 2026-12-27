@@ -62,6 +62,7 @@ export const en = {
   nav: {
     label: "Main",
     items: ["Home", "Projects", "About", "Programs", "How We Work", "Contact"],
+    gallery: "Gallery",
     homeAria: "Hafsa Foundation home",
     donateNow: "Donate now",
     openMenu: "Open menu",
@@ -420,6 +421,28 @@ export const en = {
       onBehalf: "On behalf of",
       attach: "I am attaching the payment screenshot below.",
     },
+  },
+
+  gallery: {
+    metaTitle: "Gallery: Our Projects Across Pakistan",
+    metaDescription:
+      "Photos from Hafsa Foundation's water wells, mosques, schools, medical camps and food drives across Sindh, Pakistan.",
+    eyebrow: "Gallery",
+    titleBefore: "Moments of",
+    titleAccent: "hope",
+    titleAfter: "from the field",
+    intro: "Real photos from our project sites: every well, classroom and smile your support made possible.",
+    all: "All",
+    other: "Other",
+    photos: "{count} photos",
+    empty: "Photos are coming soon",
+    emptyText: "Our team is adding pictures from recent projects. Please check back shortly.",
+    loadMore: "Load more photos",
+    open: "Open photo: {caption}",
+    close: "Close",
+    previous: "Previous photo",
+    next: "Next photo",
+    counter: "{n} of {total}",
   },
 
   notFound: {
