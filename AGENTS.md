@@ -77,44 +77,51 @@ src/
 ## Data & admin
 
 ### Gallery
-- Photos are on Cloudinary with tag `hafsa-gallery`. Metadata (caption, category, district) is stored as Cloudinary *context*.
+
+- Photos are on Cloudinary with tag `hafsa-gallery`. Metadata (caption, category, district) is stored as Cloudinary _context_.
 - Listed with the Admin API in `getGalleryPhotos()`, which uses `"use cache"` + `cacheTag("gallery")` + `cacheLife("minutes")`.
 
 ### Projects
+
 - The homepage slider data is one JSON file on Cloudinary: `hafsa-data/projects.json` (raw resource). Cover photos are in folder `hafsa-projects`, tag `hafsa-project`.
 - If that file doesn't exist yet, `sampleProjectList()` (from `site.ts` + dictionaries) is shown.
 - Each project has `en` and `ar` text. Empty Arabic fields fall back to English (`projectText()`).
 - An optional `description` makes the homepage card flip over on hover or tap.
 
 ### Uploads
+
 1. The browser converts the image to WebP (≤2400px) with `toWebp()` in `components/admin-shared.ts`.
 2. It asks a **server action** for a signed upload. Signing uses `allowed_formats`, so SVGs and other files are refused.
 3. It uploads straight to Cloudinary. The API secret never reaches the browser.
 
 ### Shared photos
+
 A photo can carry both tags (project cover + gallery). Deleting it from one place only removes that tag while the other still uses it; a photo nobody uses is destroyed. Keep this behaviour.
 
 ### Admin security
+
 - Every server action calls `requireAdmin(idToken)` first. Server actions are public POST endpoints.
 - `requireAdmin` checks: RS256 signature against Google's keys, issuer and audience = Firebase project, `sign_in_provider === "password"`, and that the email is in `ADMIN_EMAILS`.
 - Validate every input with the `clean*` helpers and id regexes (`^hafsa-…/[\w-]+$`).
 
 ### Caching
+
 - After a change, call `updateTag("gallery" | "projects")`. This only works inside Server Actions.
 - Fetches inside `"use cache"` functions use `cache: "no-store"`, so updateTag isn't defeated by the fetch cache.
 
 ### Images
+
 - Delivery goes through `cloudinaryUrl()` (`f_auto,q_auto,c_limit,w_N`) with a custom `next/image` loader.
 - Always handle load errors by falling back to the illustration or placeholder; never show a broken image.
 
 ## Environment variables (`.env`, and the same on the host)
 
-| Name | Used for |
-|---|---|
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Gallery and projects (secret: server only) |
-| `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_APP_ID` | Admin login (public by design) |
-| `ADMIN_EMAILS` | Comma-separated emails allowed to use the admin page |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL for SEO, sitemap and OG (see `lib/site.ts`) |
+| Name                                                                     | Used for                                                  |
+| ------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`   | Gallery and projects (secret: server only)                |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_APP_ID` | Admin login (public by design)                            |
+| `ADMIN_EMAILS`                                                           | Comma-separated emails allowed to use the admin page      |
+| `NEXT_PUBLIC_SITE_URL`                                                   | Canonical URL for SEO, sitemap and OG (see `lib/site.ts`) |
 
 ## UI conventions
 
