@@ -6,6 +6,7 @@ import {
   Check,
   ExternalLink,
   FolderKanban,
+  HandHeart,
   Images,
   Eye,
   EyeOff,
@@ -28,8 +29,10 @@ import {
 import { firebaseAuth } from "@/lib/firebase-client";
 import { checkGalleryAdmin, deleteGalleryPhoto, refreshGallery, signGalleryUpload } from "@/lib/gallery-actions";
 import { cloudinaryUrl, galleryCategories, type GalleryCategory, type GalleryPhoto } from "@/lib/gallery-shared";
+import type { Program } from "@/lib/programs-shared";
 import type { Project } from "@/lib/projects-shared";
 import { categoryNames, inputClass, kb, toWebp, upload } from "./admin-shared";
+import { AdminPrograms } from "./AdminPrograms";
 import { AdminProjects } from "./AdminProjects";
 import { Logo } from "./Logo";
 
@@ -61,12 +64,14 @@ function authMessage(e: unknown) {
 
 /* ─────────── main ─────────── */
 
-type Tab = "gallery" | "projects";
+type Tab = "gallery" | "projects" | "programs";
 
 export function AdminGallery({
   photos,
   projects,
   projectsSaved,
+  programs,
+  programsSaved,
   cloud,
   districts,
   setup,
@@ -74,6 +79,8 @@ export function AdminGallery({
   photos: GalleryPhoto[];
   projects: Project[];
   projectsSaved: boolean;
+  programs: Program[];
+  programsSaved: boolean;
   cloud: string;
   districts: string[];
   setup: Setup;
@@ -117,11 +124,11 @@ export function AdminGallery({
           </div>
           <div className="flex items-center gap-2">
             <Link
-              href={tab === "projects" ? "/en#projects" : "/en/gallery"}
+              href={tab === "gallery" ? "/en/gallery" : `/en#${tab}`}
               target="_blank"
               className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold text-brand-700 ring-1 ring-brand-200 hover:bg-brand-50"
             >
-              {tab === "projects" ? "View homepage" : "View gallery"} <ExternalLink size={14} />
+              {tab === "gallery" ? "View gallery" : "View homepage"} <ExternalLink size={14} />
             </Link>
             {user && (
               <button
@@ -174,11 +181,12 @@ export function AdminGallery({
           </div>
         ) : user ? (
           <>
-            <div role="tablist" aria-label="Admin sections" className="mb-8 inline-flex rounded-full bg-white p-1 shadow-sm ring-1 ring-ink/5">
+            <div role="tablist" aria-label="Admin sections" className="mb-8 inline-flex max-w-full overflow-x-auto rounded-full bg-white p-1 shadow-sm ring-1 ring-ink/5">
               {(
                 [
-                  { id: "gallery", label: "Gallery photos", icon: Images, count: photos.length },
+                  { id: "gallery", label: "Gallery", icon: Images, count: photos.length },
                   { id: "projects", label: "Projects", icon: FolderKanban, count: projects.length },
+                  { id: "programs", label: "Programs", icon: HandHeart, count: programs.length },
                 ] as const
               ).map(({ id, label, icon: Icon, count }) => (
                 <button
@@ -189,7 +197,7 @@ export function AdminGallery({
                   aria-selected={tab === id}
                   aria-controls={`panel-${id}`}
                   onClick={() => setTab(id)}
-                  className={`relative inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-colors ${
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm sm:gap-2 sm:px-5 font-semibold transition-colors ${
                     tab === id ? "text-white" : "text-ink/70 hover:text-brand-700"
                   }`}
                 >
@@ -200,7 +208,7 @@ export function AdminGallery({
                       transition={{ type: "spring", stiffness: 420, damping: 34 }}
                     />
                   )}
-                  <Icon size={16} className="relative" />
+                  <Icon size={16} className="relative hidden sm:block" />
                   <span className="relative">{label}</span>
                   <span
                     className={`relative rounded-full px-1.5 text-xs tabular-nums ${tab === id ? "bg-white/20" : "bg-brand-50 text-brand-700"}`}
@@ -217,6 +225,9 @@ export function AdminGallery({
             </div>
             <div role="tabpanel" id="panel-projects" aria-labelledby="tab-projects" hidden={tab !== "projects"}>
               <AdminProjects user={user} initial={projects} saved={projectsSaved} cloud={cloud} districts={districts} />
+            </div>
+            <div role="tabpanel" id="panel-programs" aria-labelledby="tab-programs" hidden={tab !== "programs"}>
+              <AdminPrograms user={user} initial={programs} saved={programsSaved} cloud={cloud} districts={districts} />
             </div>
           </>
         ) : null}

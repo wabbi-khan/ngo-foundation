@@ -135,6 +135,12 @@ export const ar: Dictionary = {
     from: "يبدأ من",
     perMonth: "/ شهريًا",
     enquire: "استفسر عن {program} عبر واتساب",
+    readMore: "اقرأ المزيد",
+    readMoreAria: "اقرأ المزيد عن {program}",
+    atAGlance: "نظرة سريعة",
+    moreDetails: "+{n} أخرى",
+    close: "إغلاق",
+    askWhatsApp: "اسأل عبر واتساب",
     items: [
       {
         title: "آبار المياه",

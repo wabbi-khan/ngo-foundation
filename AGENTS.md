@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Hafsa Foundation website: guide for agents
 
-Charity website for **Hafsa Foundation**, an NGO building water wells, mosques and schools, and running medical camps and food drives, in **Sindh, Pakistan**. Light theme, lots of 2D motion, **English + Arabic (RTL)**. An owner-only admin page manages the photo gallery and the homepage projects.
+Charity website for **Hafsa Foundation**, an NGO building water wells, mosques and schools, and running medical camps and food drives, in **Sindh, Pakistan**. Light theme, lots of 2D motion, **English + Arabic (RTL)**. An owner-only admin page manages the photo gallery, the homepage projects and the homepage programs.
 
 ## Working rules
 
@@ -62,6 +62,7 @@ src/
     seo.tsx                 # JSON-LD helpers, languageAlternates
     gallery*.ts             # Gallery: shared types (-shared), cached reader, server actions (-actions)
     projects*.ts            # Projects: same three-file pattern
+    programs*.ts            # Programs ("Our programs" cards): same three-file pattern
     cloudinary-server.ts    # Server-only Cloudinary helpers (sign, destroy, tags). Never import in client code
     admin-auth.ts           # requireAdmin(idToken): verifies the Firebase token and ADMIN_EMAILS
     firebase-client.ts      # Browser Firebase Auth (session persistence)
@@ -88,6 +89,14 @@ src/
 - Each project has `en` and `ar` text. Empty Arabic fields fall back to English (`projectText()`).
 - An optional `description` makes the homepage card flip over on hover or tap.
 
+### Programs
+
+- The homepage "Our programs" cards come from `hafsa-data/programs.json` (raw resource). Photos are in folder `hafsa-programs`, tag `hafsa-program`.
+- Until that file exists, `sampleProgramList()` (built from `site.programs` + dictionaries) is shown.
+- Each program has a type (`category`, one of the 6 fixed program icons), a price in PKR (0 hides it), a per-month flag, `en`/`ar` title, tagline and description, and up to 6 detail rows (icon + label + value).
+- `components/ProgramsGrid.tsx` shows the cards (text is clamped) and a "Read more" sheet with the full text. `components/AdminPrograms.tsx` is the editor. Shared admin form pieces are in `components/admin-ui.tsx`.
+- The donate form, footer and gallery categories still use the 6 fixed program types, not this list.
+
 ### Uploads
 
 1. The browser converts the image to WebP (≤2400px) with `toWebp()` in `components/admin-shared.ts`.
@@ -106,7 +115,7 @@ A photo can carry both tags (project cover + gallery). Deleting it from one plac
 
 ### Caching
 
-- After a change, call `updateTag("gallery" | "projects")`. This only works inside Server Actions.
+- After a change, call `updateTag("gallery" | "projects" | "programs")`. This only works inside Server Actions.
 - Fetches inside `"use cache"` functions use `cache: "no-store"`, so updateTag isn't defeated by the fetch cache.
 
 ### Images

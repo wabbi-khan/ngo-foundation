@@ -1,25 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  AlertTriangle,
-  ArrowDown,
-  ArrowUp,
-  Check,
-  Droplets,
-  HeartHandshake,
-  ImagePlus,
-  Landmark,
-  Loader2,
-  MapPin,
-  Pencil,
-  Plus,
-  School,
-  Stethoscope,
-  Trash2,
-  Wheat,
-  X,
-} from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Check, Loader2, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { User } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
 import { cloudinaryUrl } from "@/lib/gallery-shared";
@@ -34,16 +16,8 @@ import {
   DESCRIPTION_MAX,
 } from "@/lib/projects-shared";
 import type { ProgramIcon } from "@/lib/site";
-import { categoryNames, inputClass, kb, toWebp, upload } from "./admin-shared";
-
-const icons: Record<ProgramIcon, typeof Droplets> = {
-  droplets: Droplets,
-  landmark: Landmark,
-  school: School,
-  stethoscope: Stethoscope,
-  wheat: Wheat,
-  heart: HeartHandshake,
-};
+import { categoryNames, inputClass, toWebp, upload } from "./admin-shared";
+import { categoryIcons as icons, IconButton, PhotoPicker, TextField } from "./admin-ui";
 
 const statusNames: Record<ProjectStatus, string> = { completed: "Completed", inProgress: "In progress" };
 const emptyText: ProjectText = { title: "", location: "", impact: "", description: "" };
@@ -256,35 +230,6 @@ export function AdminProjects({
   );
 }
 
-function IconButton({
-  label,
-  danger,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  danger?: boolean;
-  disabled?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      title={label}
-      aria-label={label}
-      disabled={disabled}
-      onClick={onClick}
-      className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors disabled:opacity-30 ${
-        danger ? "text-rose-600 hover:bg-rose-50" : "text-ink/60 hover:bg-brand-50 hover:text-brand-700"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
 /* ─────────── editor ─────────── */
 
 function ProjectEditor({
@@ -313,8 +258,6 @@ function ProjectEditor({
   const [progress, setProgress] = useState(0);
   const [sizes, setSizes] = useState<{ before: number; after?: number } | null>(null);
   const [error, setError] = useState("");
-  const [drag, setDrag] = useState(false);
-  const inputRef = useRef<HTMLInputElement>(null);
   const firstField = useRef<HTMLInputElement>(null);
   const busy = step !== "idle";
 
@@ -340,8 +283,7 @@ function ProjectEditor({
     if (file) URL.revokeObjectURL(file.preview);
   }, [file]);
 
-  const pick = (f: File | undefined) => {
-    if (!f || !f.type.startsWith("image/")) return;
+  const pick = (f: File) => {
     setFile({ file: f, preview: URL.createObjectURL(f) });
     setSizes({ before: f.size });
     setRemovePhoto(false);
@@ -386,7 +328,6 @@ function ProjectEditor({
   };
 
   const previewSrc = file?.preview ?? (removePhoto ? undefined : initial.image ? cloudinaryUrl(cloud, initial.image.id, 900) : undefined);
-  const hasPhoto = Boolean(previewSrc);
 
   return (
     <motion.div
@@ -426,93 +367,25 @@ function ProjectEditor({
           {/* Photo */}
           <div>
             <p className="mb-1.5 text-sm font-medium">Cover photo</p>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => inputRef.current?.click()}
-              onDragOver={(e) => {
-                e.preventDefault();
-                setDrag(true);
+            <PhotoPicker
+              previewSrc={previewSrc}
+              fallback={<Cover project={{ ...draft, image: undefined }} cloud={cloud} className="relative h-full w-full" />}
+              busy={busy}
+              sizes={sizes}
+              hasNewFile={Boolean(file)}
+              onPick={pick}
+              onRemove={() => {
+                setFile(null);
+                setSizes(null);
+                setRemovePhoto(true);
               }}
-              onDragLeave={() => setDrag(false)}
-              onDrop={(e) => {
-                e.preventDefault();
-                setDrag(false);
-                pick(e.dataTransfer.files[0]);
-              }}
-              className={`group relative block aspect-[4/3] w-full overflow-hidden rounded-2xl ring-2 transition ${
-                drag ? "ring-brand-500" : "ring-transparent hover:ring-brand-300"
-              }`}
-            >
-              <Cover project={{ ...draft, image: undefined }} cloud={cloud} src={previewSrc} className="absolute inset-0" />
-              <span
-                className={`absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm font-semibold transition ${
-                  hasPhoto ? "bg-ink/40 text-white opacity-0 group-hover:opacity-100" : "bg-white/70 text-brand-800"
-                }`}
-              >
-                <ImagePlus size={26} />
-                {hasPhoto ? "Change photo" : "Drop a photo or click to choose"}
-              </span>
-            </button>
-            <input
-              ref={inputRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                pick(e.target.files?.[0]);
-                e.target.value = "";
-              }}
+              addToGallery={addToGallery}
+              onAddToGallery={setAddToGallery}
+              district={district}
+              onDistrict={setDistrict}
+              districts={districts}
+              captionHint="Uses the project title as the caption."
             />
-            <div className="mt-2 flex items-center justify-between gap-2 text-xs text-muted">
-              <span>
-                {sizes
-                  ? `${kb(sizes.before)}${sizes.after !== undefined ? ` → ${kb(sizes.after)} WebP` : " · converted to WebP on save"}`
-                  : "Without a photo, a coloured illustration is shown."}
-              </span>
-              {hasPhoto && (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => {
-                    setFile(null);
-                    setSizes(null);
-                    setRemovePhoto(true);
-                  }}
-                  className="shrink-0 font-semibold text-rose-600 hover:underline"
-                >
-                  Remove photo
-                </button>
-              )}
-            </div>
-
-            {file && (
-              <div className="mt-4 rounded-2xl bg-cream p-4 ring-1 ring-ink/5">
-                <label className="flex items-start gap-3 text-sm">
-                  <input
-                    type="checkbox"
-                    checked={addToGallery}
-                    onChange={(e) => setAddToGallery(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-brand-600"
-                  />
-                  <span>
-                    <span className="font-semibold">Also add this photo to the gallery</span>
-                    <span className="block text-muted">Uses the project title as the caption.</span>
-                  </span>
-                </label>
-                {addToGallery && (
-                  <label className="mt-3 block">
-                    <span className="mb-1 block text-xs font-medium text-muted">Gallery district</span>
-                    <select value={district} onChange={(e) => setDistrict(e.target.value)} className={inputClass}>
-                      <option value="">No district</option>
-                      {districts.map((d) => (
-                        <option key={d}>{d}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-              </div>
-            )}
           </div>
 
           {/* Details */}
@@ -643,61 +516,5 @@ function ProjectEditor({
         </div>
       </motion.form>
     </motion.div>
-  );
-}
-
-function TextField({
-  label,
-  value,
-  onChange,
-  required,
-  maxLength,
-  placeholder,
-  rtl,
-  multiline,
-  ref,
-}: {
-  multiline?: boolean;
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  required?: boolean;
-  maxLength: number;
-  placeholder?: string;
-  rtl?: boolean;
-  ref?: React.Ref<HTMLInputElement>;
-}) {
-  return (
-    <label className="block" dir={rtl ? "rtl" : undefined} lang={rtl ? "ar" : undefined}>
-      <span className="mb-1.5 flex items-center justify-between text-sm font-medium">
-        <span>
-          {label}
-          {required && <span className="text-rose-600"> *</span>}
-        </span>
-        <span className="text-xs font-normal text-muted tabular-nums">
-          {value.length}/{maxLength}
-        </span>
-      </span>
-      {multiline ? (
-        <textarea
-          value={value}
-          rows={4}
-          maxLength={maxLength}
-          placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value)}
-          className={`${inputClass} resize-y leading-relaxed`}
-        />
-      ) : (
-        <input
-          ref={ref}
-          value={value}
-          required={required}
-          maxLength={maxLength}
-          placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value)}
-          className={inputClass}
-        />
-      )}
-    </label>
   );
 }

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AdminGallery } from "@/components/AdminGallery";
 import { getI18n } from "@/i18n/server";
 import { cloudName, getGalleryPhotos } from "@/lib/gallery";
+import { getPrograms } from "@/lib/programs";
 import { getProjects } from "@/lib/projects";
 
 export const metadata: Metadata = {
@@ -13,13 +14,15 @@ export const metadata: Metadata = {
 export default async function AdminPage() {
   const { lang, t } = await getI18n();
   if (lang !== "en") redirect("/en/admin"); // the admin area is English only
-  const [photos, { projects, saved }] = await Promise.all([getGalleryPhotos(), getProjects()]);
+  const [photos, { projects, saved }, programData] = await Promise.all([getGalleryPhotos(), getProjects(), getPrograms()]);
 
   return (
     <AdminGallery
       photos={photos}
       projects={projects}
       projectsSaved={saved}
+      programs={programData.programs}
+      programsSaved={programData.saved}
       cloud={cloudName}
       districts={t.regions}
       setup={{

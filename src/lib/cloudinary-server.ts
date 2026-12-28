@@ -55,3 +55,47 @@ export async function removeImageTag(publicId: string, tag: string) {
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/tags`, { method: "POST", body });
   if (!res.ok) throw new Error(((await res.json()) as { error?: { message: string } }).error?.message ?? "Could not update the photo.");
 }
+
+/* ─────────── JSON "content files" (projects, programs) ─────────── */
+
+/** Reads a JSON file saved with writeJsonFile: null if it doesn't exist yet. Throws on other errors. */
+export async function readJsonFile(file: string): Promise<unknown | null> {
+  const { cloud, key, secret } = cloudinaryConfig();
+  // Ask the Admin API for the current version, so we never read an old copy from the CDN.
+  const info = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/resources/raw/upload/${file}`, {
+    cache: "no-store",
+    headers: { Authorization: basicAuth(key, secret) },
+  });
+  if (info.status === 404) return null;
+  if (!info.ok) throw new Error(`Could not read ${file} (${info.status}).`);
+  const { secure_url } = (await info.json()) as { secure_url: string };
+  const res = await fetch(secure_url, { cache: "no-store" });
+  if (!res.ok) throw new Error(`Could not read ${file} (${res.status}).`);
+  return res.json();
+}
+
+/** Saves (overwrites) a small JSON file in Cloudinary. */
+export async function writeJsonFile(file: string, data: unknown) {
+  const { cloud, key, secret } = cloudinaryConfig();
+  const params = { invalidate: "true", overwrite: "true", public_id: file, timestamp: String(Math.floor(Date.now() / 1000)) };
+  const form = new FormData();
+  Object.entries({ ...params, api_key: key, signature: sign(params, secret) }).forEach(([k, v]) => form.append(k, v));
+  form.append("file", new Blob([JSON.stringify(data)], { type: "application/json" }), file.split("/").pop());
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/raw/upload`, { method: "POST", body: form });
+  if (!res.ok) {
+    const err = (await res.json().catch(() => ({}))) as { error?: { message: string } };
+    throw new Error(err.error?.message ?? `Could not save (${res.status}).`);
+  }
+}
+
+/**
+ * Lets go of a cover photo owned by `ownTag` (a project or program). If the photo is also in
+ * the gallery it stays there and only loses `ownTag`; otherwise it is deleted.
+ */
+export async function releaseImage(publicId: string, ownTag: string, galleryTag: string) {
+  const tags = await imageTags(publicId);
+  if (!tags) return; // already gone
+  if (!tags.includes(ownTag)) throw new Error("That photo does not belong here.");
+  if (tags.includes(galleryTag)) await removeImageTag(publicId, ownTag);
+  else await destroyImage(publicId);
+}

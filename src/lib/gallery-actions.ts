@@ -12,6 +12,8 @@ import {
   sign,
 } from "./cloudinary-server";
 import { GALLERY_FOLDER, GALLERY_TAG, isCategory } from "./gallery-shared";
+import { readProgramsFile } from "./programs";
+import { PROGRAM_FOLDER, PROGRAM_TAG } from "./programs-shared";
 import { readProjectsFile } from "./projects";
 import { PROJECT_FOLDER, PROJECT_TAG } from "./projects-shared";
 
@@ -66,14 +68,16 @@ export async function deleteGalleryPhoto(idToken: string, publicId: string): Pro
   try {
     await requireAdmin(idToken);
     // Only plain ids in our own folders (blocks "../" tricks and anything else in the account).
-    const idPattern = new RegExp(`^(${GALLERY_FOLDER}|${PROJECT_FOLDER})/[\\w-]+$`);
+    const idPattern = new RegExp(`^(${GALLERY_FOLDER}|${PROJECT_FOLDER}|${PROGRAM_FOLDER})/[\\w-]+$`);
     if (typeof publicId !== "string" || !idPattern.test(publicId)) throw new Error("That photo is not part of the gallery.");
     const tags = await imageTags(publicId);
     if (!tags?.includes(GALLERY_TAG)) throw new Error("That photo is not part of the gallery.");
-    // A photo still used as a project's cover only leaves the gallery; otherwise it is deleted.
+    // A photo still used by a project or program only leaves the gallery; otherwise it is deleted.
     const usedByProject =
       tags.includes(PROJECT_TAG) && Boolean((await readProjectsFile())?.some((p) => p.image?.id === publicId));
-    if (usedByProject) await removeImageTag(publicId, GALLERY_TAG);
+    const usedByProgram =
+      tags.includes(PROGRAM_TAG) && Boolean((await readProgramsFile())?.some((p) => p.image?.id === publicId));
+    if (usedByProject || usedByProgram) await removeImageTag(publicId, GALLERY_TAG);
     else await destroyImage(publicId);
     updateTag("gallery");
     return { ok: true, data: null };

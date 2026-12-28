@@ -1,11 +1,9 @@
 import Link from "next/link";
 import {
-  ArrowUpRight,
   BadgeCheck,
   Camera,
   Droplets,
   FileCheck,
-  HeartHandshake,
   Landmark,
   MapPin,
   Phone,
@@ -13,18 +11,13 @@ import {
   ShieldCheck,
   Sparkles,
   Users,
-  Stethoscope,
-  Wheat,
 } from "lucide-react";
-import { fmt, pkr } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import {
   featureIcons as featureIconKeys,
-  programs,
   site,
   stats,
   whatsappLink,
-  type ProgramIcon,
 } from "@/lib/site";
 import { Arrow } from "./Arrow";
 import { Counter, Reveal, Stagger, StaggerItem } from "./motion";
@@ -36,15 +29,9 @@ import {
   Particles,
 } from "./effects";
 import { Pattern } from "./Pattern";
-
-const programIcons: Record<ProgramIcon, typeof Droplets> = {
-  droplets: Droplets,
-  landmark: Landmark,
-  school: School,
-  stethoscope: Stethoscope,
-  wheat: Wheat,
-  heart: HeartHandshake,
-};
+import { ProgramsGrid } from "./ProgramsGrid";
+import { cloudName } from "@/lib/gallery";
+import { getPrograms } from "@/lib/programs";
 
 const statIcons = [Droplets, Landmark, School, Users];
 
@@ -207,8 +194,10 @@ export async function About() {
 
 /* ───────────────────────── Programs ───────────────────────── */
 export async function Programs() {
-  const { lang, t } = await getI18n();
+  const { t } = await getI18n();
   const pg = t.programs;
+  const { programs } = await getPrograms();
+  if (programs.length === 0) return null;
   return (
     <section id="programs" className="relative bg-white py-20 sm:py-28">
       <FloatingShapes set="programs" />
@@ -228,49 +217,7 @@ export async function Programs() {
           </Reveal>
         </div>
 
-        <Stagger className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {programs.map((p, i) => {
-            const Icon = programIcons[p.icon];
-            const { title, text } = pg.items[i];
-            return (
-              <StaggerItem key={p.icon}>
-                <article className="group relative h-full overflow-hidden rounded-3xl border border-ink/5 bg-cream p-7 transition-all duration-500 hover:-translate-y-1.5 hover:border-brand-200 hover:bg-white hover:shadow-[0_30px_60px_-30px_rgba(8,64,112,0.35)]">
-                  <div className="absolute -end-12 -top-12 h-40 w-40 rounded-full bg-brand-100/0 transition-all duration-700 group-hover:scale-150 group-hover:bg-brand-100/60" />
-                  <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm ring-1 ring-ink/5 transition-all duration-500 group-hover:rotate-[-8deg] group-hover:bg-brand-600 group-hover:text-white">
-                    <Icon size={26} className="group-hover:animate-wiggle" />
-                  </span>
-                  <h3 className="relative mt-6 font-display text-2xl font-semibold">
-                    {title}
-                  </h3>
-                  <p className="relative mt-3 leading-relaxed text-muted">
-                    {text}
-                  </p>
-                  <div className="relative mt-6 flex items-center justify-between border-t border-ink/5 pt-5">
-                    <p className="text-sm">
-                      <span className="text-muted">{pg.from} </span>
-                      <span className="font-semibold text-brand-700">
-                        {pkr(p.price, lang)}
-                        {p.monthly && ` ${pg.perMonth}`}
-                      </span>
-                    </p>
-                    <a
-                      href={whatsappLink(fmt(t.whatsapp.interested, { program: title }))}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={fmt(pg.enquire, { program: title })}
-                      className="flex h-10 w-10 items-center justify-center rounded-full bg-white ring-1 ring-ink/10 transition-all duration-300 group-hover:bg-gold-400 group-hover:ring-gold-400"
-                    >
-                      <ArrowUpRight
-                        size={18}
-                        className="transition-transform duration-300 rtl:-scale-x-100 group-hover:rotate-45 rtl:group-hover:-rotate-45"
-                      />
-                    </a>
-                  </div>
-                </article>
-              </StaggerItem>
-            );
-          })}
-        </Stagger>
+        <ProgramsGrid programs={programs} cloud={cloudName} />
       </div>
     </section>
   );

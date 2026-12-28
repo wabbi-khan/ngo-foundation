@@ -29,7 +29,8 @@ export const en = {
       "orphan sponsorship Pakistan",
       "ration drive Pakistan",
     ],
-    ogAlt: "Hafsa Foundation: building water wells, mosques and schools across Pakistan",
+    ogAlt:
+      "Hafsa Foundation: building water wells, mosques and schools across Pakistan",
     og: {
       eyebrow: "Charity across Pakistan",
       title: "Building hope across",
@@ -41,7 +42,8 @@ export const en = {
     donateDescription:
       "Donate Sadaqah or Zakat to Hafsa Foundation by bank transfer or JazzCash. Fund wells, mosques, schools and medical camps across Pakistan.",
     donateOgTitle: "Donate to Hafsa Foundation",
-    donateOgDescription: "Your Sadaqah and Zakat, turned into wells, schools and smiles across Pakistan.",
+    donateOgDescription:
+      "Your Sadaqah and Zakat, turned into wells, schools and smiles across Pakistan.",
     donateKeywords: [
       "donate Pakistan",
       "zakat online Pakistan",
@@ -74,7 +76,8 @@ export const en = {
     default: "Assalam-o-Alaikum! I would like to start a charity project.",
     startProject: "Assalam-o-Alaikum! I would like to start a project.",
     interested: "Assalam-o-Alaikum! I'm interested in: {program}",
-    updates: "Assalam-o-Alaikum! Please add me to Hafsa Foundation project updates.",
+    updates:
+      "Assalam-o-Alaikum! Please add me to Hafsa Foundation project updates.",
     question: "Assalam-o-Alaikum! I have a question about donating.",
   },
 
@@ -88,7 +91,7 @@ export const en = {
     accent: "hope",
     subline: "one well at a time",
     text: "We build water wells, mosques and schools and run medical camps for the families who need them most, from the deserts of Tharparkar to the valleys of Swat. Every project is documented, supervised and officially handed over.",
-    startProject: "Start a project",
+    startProject: "Start a program",
     seeWork: "See our work",
     donorsStrong: "2,400+ donors",
     donorsText: "trust us with",
@@ -113,7 +116,12 @@ export const en = {
   ],
 
   statsLabel: "Our impact",
-  stats: ["Water wells built", "Mosques constructed", "Schools supported", "People reached"],
+  stats: [
+    "Water wells built",
+    "Mosques constructed",
+    "Schools supported",
+    "People reached",
+  ],
 
   velocity: ["Water", "Education", "Health", "Faith", "Hope"],
 
@@ -142,6 +150,12 @@ export const en = {
     from: "From",
     perMonth: "/ mo",
     enquire: "Enquire about {program} on WhatsApp",
+    readMore: "Read more",
+    readMoreAria: "Read more about {program}",
+    atAGlance: "At a glance",
+    moreDetails: "+{n} more",
+    close: "Close",
+    askWhatsApp: "Ask on WhatsApp",
     items: [
       {
         title: "Water Wells",
@@ -209,17 +223,42 @@ export const en = {
     titleAccent: "real change",
     status: { completed: "Completed", inProgress: "In progress" },
     items: [
-      { title: "Solar Water Well", location: "Mithi, Tharparkar · Sindh", impact: "Serves 600+ villagers daily" },
-      { title: "Masjid Al-Noor", location: "Rajanpur · Punjab", impact: "Prayer space for 300 worshippers" },
-      { title: "Girls' Primary School", location: "Upper Swat · Khyber Pakhtunkhwa", impact: "120 students enrolled" },
-      { title: "Free Eye Camp", location: "Muzaffargarh · Punjab", impact: "1,400 patients treated, 210 surgeries" },
-      { title: "20 Hand-pump Wells", location: "Umerkot · Sindh", impact: "Clean water for 14 villages" },
-      { title: "Ramadan Ration Drive", location: "Quetta · Balochistan", impact: "2,500 families fed for a month" },
+      {
+        title: "Solar Water Well",
+        location: "Mithi, Tharparkar · Sindh",
+        impact: "Serves 600+ villagers daily",
+      },
+      {
+        title: "Masjid Al-Noor",
+        location: "Rajanpur · Punjab",
+        impact: "Prayer space for 300 worshippers",
+      },
+      {
+        title: "Girls' Primary School",
+        location: "Upper Swat · Khyber Pakhtunkhwa",
+        impact: "120 students enrolled",
+      },
+      {
+        title: "Free Eye Camp",
+        location: "Muzaffargarh · Punjab",
+        impact: "1,400 patients treated, 210 surgeries",
+      },
+      {
+        title: "20 Hand-pump Wells",
+        location: "Umerkot · Sindh",
+        impact: "Clean water for 14 villages",
+      },
+      {
+        title: "Ramadan Ration Drive",
+        location: "Quetta · Balochistan",
+        impact: "2,500 families fed for a month",
+      },
     ],
     turn: "Your turn",
     nextBefore: "Your project could be",
     nextAccent: "next.",
-    nextText: "Choose a well, masjid, school or camp, and we'll build it in your name or for a loved one.",
+    nextText:
+      "Choose a well, masjid, school or camp, and we'll build it in your name or for a loved one.",
     startProject: "Start a project",
     flipHint: "tap or press Enter to read more",
     keepScrolling: "Keep scrolling →",
@@ -233,13 +272,22 @@ export const en = {
     text: "Our guarantee: specification compliance, full documentation, periodic reports and an official handover for every project.",
     cta: "Talk to our team",
     features: [
-      { title: "Direct supervision", text: "Our own engineers and field staff manage every site, with no middlemen." },
+      {
+        title: "Direct supervision",
+        text: "Our own engineers and field staff manage every site, with no middlemen.",
+      },
       {
         title: "Geotagged documentation",
         text: "Photos and videos with GPS location, so you can see exactly where your money went.",
       },
-      { title: "Transparent reporting", text: "Written agreements, official receipts and periodic progress reports." },
-      { title: "Official handover", text: "Projects are handed to local committees and authorities to last for decades." },
+      {
+        title: "Transparent reporting",
+        text: "Written agreements, official receipts and periodic progress reports.",
+      },
+      {
+        title: "Official handover",
+        text: "Projects are handed to local committees and authorities to last for decades.",
+      },
     ],
   },
 
@@ -255,9 +303,11 @@ export const en = {
     wordmark: "Hafsa",
     updatesBefore: "Get project updates on",
     updatesAccent: "WhatsApp",
-    updatesText: "Photos and videos from our sites across Pakistan, straight to your phone. No spam, ever.",
+    updatesText:
+      "Photos and videos from our sites across Pakistan, straight to your phone. No spam, ever.",
     join: "Join updates",
-    about: "Building wells, mosques and schools for communities across Pakistan.",
+    about:
+      "Building wells, mosques and schools for communities across Pakistan.",
     quickLinks: "Quick links",
     programs: "Our programs",
     contact: "Get in touch",
@@ -278,9 +328,11 @@ export const en = {
     titleAfter: ".",
     introBefore: "Give",
     introHighlight: "Sadaqah or Zakat",
-    introAfter: "in under two minutes by bank transfer or JazzCash, and see exactly where it goes.",
+    introAfter:
+      "in under two minutes by bank transfer or JazzCash, and see exactly where it goes.",
     formLabel: "Donation form",
-    schemaDescription: "Give Sadaqah or Zakat to Hafsa Foundation by bank transfer or JazzCash.",
+    schemaDescription:
+      "Give Sadaqah or Zakat to Hafsa Foundation by bank transfer or JazzCash.",
     faqEyebrow: "Questions",
     faqTitleBefore: "Giving, made",
     faqTitleHighlight: "simple",
@@ -378,7 +430,8 @@ export const en = {
       swift: "SWIFT (for overseas transfers)",
       jazzNumber: "JazzCash number",
     },
-    jazzSteps: "Open the JazzCash app → Send Money → JazzCash Account → enter the number above. You can also send from any bank app using the “Mobile Wallet” option.",
+    jazzSteps:
+      "Open the JazzCash app → Send Money → JazzCash Account → enter the number above. You can also send from any bank app using the “Mobile Wallet” option.",
     referenceLabel: "Write this reference in the payment note",
     copy: "Copy",
     copied: "Copied",
@@ -432,12 +485,14 @@ export const en = {
     titleBefore: "Moments of",
     titleAccent: "hope",
     titleAfter: "from the field",
-    intro: "Real photos from our project sites: every well, classroom and smile your support made possible.",
+    intro:
+      "Real photos from our project sites: every well, classroom and smile your support made possible.",
     all: "All",
     other: "Other",
     photos: "{count} photos",
     empty: "Photos are coming soon",
-    emptyText: "Our team is adding pictures from recent projects. Please check back shortly.",
+    emptyText:
+      "Our team is adding pictures from recent projects. Please check back shortly.",
     loadMore: "Load more photos",
     open: "Open photo: {caption}",
     close: "Close",

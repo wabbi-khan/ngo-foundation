@@ -2,15 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { requireAdmin } from "./admin-auth";
-import {
-  ALLOWED_FORMATS,
-  cleanContext,
-  cloudinaryConfig,
-  destroyImage,
-  imageTags,
-  removeImageTag,
-  sign,
-} from "./cloudinary-server";
+import { ALLOWED_FORMATS, cleanContext, cloudinaryConfig, releaseImage, sign, writeJsonFile } from "./cloudinary-server";
 import { GALLERY_TAG, isCategory } from "./gallery-shared";
 import { PROJECTS_FILE } from "./projects";
 import { cleanProject, MAX_PROJECTS, PROJECT_FOLDER, PROJECT_TAG, type Project } from "./projects-shared";
@@ -61,22 +53,7 @@ export async function saveProjects(idToken: string, list: unknown): Promise<Resu
     const clean = projects as Project[];
     if (new Set(clean.map((p) => p.id)).size !== clean.length) throw new Error("Two projects have the same id.");
 
-    const { cloud, key, secret } = cloudinaryConfig();
-    const params = {
-      invalidate: "true",
-      overwrite: "true",
-      public_id: PROJECTS_FILE,
-      timestamp: String(Math.floor(Date.now() / 1000)),
-    };
-    const form = new FormData();
-    Object.entries({ ...params, api_key: key, signature: sign(params, secret) }).forEach(([k, v]) => form.append(k, v));
-    const json = JSON.stringify({ version: 1, updatedAt: new Date().toISOString(), projects: clean });
-    form.append("file", new Blob([json], { type: "application/json" }), "projects.json");
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/raw/upload`, { method: "POST", body: form });
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { error?: { message: string } };
-      throw new Error(err.error?.message ?? `Could not save (${res.status}).`);
-    }
+    await writeJsonFile(PROJECTS_FILE, { version: 1, updatedAt: new Date().toISOString(), projects: clean });
     updateTag("projects");
     updateTag("gallery"); // a new cover photo may also have been added to the gallery
     return { ok: true, data: clean };
@@ -92,11 +69,7 @@ export async function deleteProjectImage(idToken: string, publicId: string): Pro
     if (typeof publicId !== "string" || !new RegExp(`^${PROJECT_FOLDER}/[\\w-]+$`).test(publicId)) {
       throw new Error("That photo does not belong to a project.");
     }
-    const tags = await imageTags(publicId);
-    if (!tags) return { ok: true, data: null }; // already gone
-    if (!tags.includes(PROJECT_TAG)) throw new Error("That photo does not belong to a project.");
-    if (tags.includes(GALLERY_TAG)) await removeImageTag(publicId, PROJECT_TAG);
-    else await destroyImage(publicId);
+    await releaseImage(publicId, PROJECT_TAG, GALLERY_TAG);
     return { ok: true, data: null };
   } catch (e) {
     return fail(e);
