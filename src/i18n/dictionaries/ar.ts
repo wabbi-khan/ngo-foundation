@@ -63,6 +63,12 @@ export const ar: Dictionary = {
     switchLabel: "Read in English",
   },
 
+  currency: {
+    label: "العملة",
+    note: "محوّلة بسعر صرف {date}. تُستلم التبرعات بالروبية الباكستانية.",
+    noteOffline: "تحويل تقريبي. تُستلم التبرعات بالروبية الباكستانية.",
+    ratesBy: "أسعار الصرف من Exchange Rate API",
+  },
   whatsapp: {
     default: "السلام عليكم! أرغب في البدء بمشروع خيري.",
     startProject: "السلام عليكم! أرغب في البدء بمشروع.",
@@ -330,7 +336,7 @@ export const ar: Dictionary = {
     currency: "روبية",
     custom: "مبلغ آخر",
     other: "آخر",
-    customAria: "مبلغ مخصص بالروبية",
+    customAria: "مبلغ مخصص بعملة {currency}",
     enterAmount: "أدخل المبلغ",
     impact: {
       "2500": "{amount} تُطعم أسرة لمدة أسبوع.",

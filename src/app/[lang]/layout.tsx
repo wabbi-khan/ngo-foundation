@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { Amiri, Cairo, Fraunces, Poppins } from "next/font/google";
+import { CurrencyProvider } from "@/components/currency";
 import { MotionProvider } from "@/components/motion";
 import { ScrollToTop } from "@/components/ScrollToTop";
 import { I18nProvider } from "@/i18n/client";
 import { dirOf, hasLocale, locales, ogLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
+import { getRates } from "@/lib/currency";
 import { JsonLd, languageAlternates, organizationSchema, websiteSchema } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "../globals.css";
@@ -108,6 +110,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
+  const rates = await getRates();
 
   return (
     <html
@@ -121,7 +124,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <JsonLd data={[organizationSchema(lang), websiteSchema(lang)]} />
         <I18nProvider lang={lang} t={t}>
           <ScrollToTop />
-          <MotionProvider>{children}</MotionProvider>
+          <CurrencyProvider rates={rates}>
+            <MotionProvider>{children}</MotionProvider>
+          </CurrencyProvider>
         </I18nProvider>
       </body>
     </html>

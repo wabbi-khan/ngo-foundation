@@ -97,6 +97,13 @@ src/
 - `components/ProgramsGrid.tsx` shows the cards (text is clamped) and a "Read more" sheet with the full text. `components/AdminPrograms.tsx` is the editor. Shared admin form pieces are in `components/admin-ui.tsx`.
 - The donate form, footer and gallery categories still use the 6 fixed program types, not this list.
 
+### Currency
+
+- All prices are stored and paid in **PKR**. Visitors can pick PKR, USD or EUR (navbar on wide screens, mobile menu, above the program cards, donate form); the choice is kept in `localStorage`.
+- `lib/currency.ts` `getRates()` fetches daily rates from open.er-api.com (free, no key; `"use cache"`, `cacheLife("hours")`, falls back to fixed rates). Its terms require the "Rates by Exchange Rate API" link, shown by `CurrencyNote`.
+- When USD or EUR is picked, prices show only in that currency (no PKR, no ≈). The donate form then offers its own round amounts (`foreignPresets`) and converts the choice to PKR internally; the WhatsApp confirmation still includes the PKR figure for the owner.
+- Use `Price`, `useCurrency().money()` / `convert()` and `CurrencySwitcher` from `components/currency.tsx`.
+
 ### Uploads
 
 1. The browser converts the image to WebP (≤2400px) with `toWebp()` in `components/admin-shared.ts`.

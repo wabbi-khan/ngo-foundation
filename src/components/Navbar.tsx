@@ -12,6 +12,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useI18n } from "@/i18n/client";
 import { navIds } from "@/lib/site";
+import { CurrencySwitcher } from "./currency";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Logo } from "./Logo";
 
@@ -97,7 +98,7 @@ export function Navbar() {
                         : "page"
                       : undefined
                   }
-                  className={`group relative isolate block rounded-full px-3.5 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                  className={`group relative isolate block whitespace-nowrap rounded-full px-2 py-2 text-sm font-medium xl:px-3.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                     on ? "text-brand-700" : "text-ink/75 hover:text-brand-700"
                   }`}
                 >
@@ -114,7 +115,7 @@ export function Navbar() {
                   )}
                   {l.label}
                   <span
-                    className={`absolute inset-x-3.5 bottom-1 h-px origin-left bg-brand-500 transition-transform duration-300 rtl:origin-right ${
+                    className={`absolute inset-x-2 bottom-1 h-px xl:inset-x-3.5 origin-left bg-brand-500 transition-transform duration-300 rtl:origin-right ${
                       on ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
                     }`}
                   />
@@ -126,12 +127,15 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           {/* Desktop only; on smaller screens it sits inside the menu. */}
-          <span className="hidden lg:inline-flex">
+          <span className="hidden items-center gap-2 lg:inline-flex">
+            <span className="hidden xl:inline-flex">
+              <CurrencySwitcher />
+            </span>
             <LanguageSwitcher />
           </span>
           <Link
             href={`/${lang}/donate`}
-            className="hidden rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700 sm:inline-flex"
+            className="hidden whitespace-nowrap rounded-full bg-brand-600 px-4 py-2.5 xl:px-5 text-sm font-semibold text-white shadow-lg shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700 sm:inline-flex"
           >
             {t.nav.donateNow}
           </Link>
@@ -202,6 +206,7 @@ export function Navbar() {
               </Link>
               <LanguageSwitcher className="justify-center rounded-xl px-4" />
             </div>
+            <CurrencySwitcher className="mt-2 flex w-full" />
           </motion.div>
         )}
       </AnimatePresence>

@@ -23,6 +23,8 @@ import { useI18n } from "@/i18n/client";
 import { fmt, pkr as formatPkr } from "@/i18n/config";
 import { donation, programs, site, type ProgramIcon } from "@/lib/site";
 import { Arrow } from "./Arrow";
+import { foreignPresets, formatCurrency } from "@/lib/currency-shared";
+import { CurrencyNote, CurrencySwitcher, useCurrency } from "./currency";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -143,21 +145,30 @@ export function DonateForm() {
   const { lang, t, rtl } = useI18n();
   const f = t.form;
   const pkr = (n: number) => formatPkr(n, lang);
+  const { currency, rates, convert } = useCurrency();
+  // With USD or EUR picked, the donor chooses and sees amounts in that currency;
+  // `amount` below is always the rupee equivalent (what the bank receives).
+  const foreign = currency === "PKR" ? null : currency;
+  const presets = foreign ? foreignPresets : donation.presets;
+  const shown = (v: number) => (foreign ? formatCurrency(v, foreign) : pkr(v));
   const funds = [
     { id: "general", icon: "general" as const, label: f.generalFund, hint: f.generalHint },
     ...programs.map((p, i) => ({
       id: p.icon as string,
       icon: p.icon,
       label: t.programs.items[i].title,
-      hint: fmt(f.fromPrice, { price: pkr(p.price) }),
+      hint: fmt(f.fromPrice, { price: convert(p.price) ?? pkr(p.price) }),
     })),
   ];
   const [stage, setStage] = useState<"details" | "payment">("details");
   const [fundId, setFund] = useState(funds[0].id);
   const [typeId, setType] = useState<TypeId>("sadaqah");
   const [frequency, setFrequency] = useState<"once" | "monthly">("once");
-  const [preset, setPreset] = useState<number | "other">(5000);
-  const [custom, setCustom] = useState("");
+  // The position of the chosen amount button, so the choice carries over when the currency changes.
+  const [preset, setPreset] = useState<number | "other">(1);
+  // A typed amount only counts in the currency it was typed in.
+  const [customEntry, setCustomEntry] = useState({ value: "", currency });
+  const custom = customEntry.currency === currency ? customEntry.value : "";
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -168,14 +179,19 @@ export function DonateForm() {
   const [reference, setReference] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const amount = preset === "other" ? Number(custom.replace(/[^\d]/g, "")) || 0 : preset;
+  const entered = preset === "other" ? Number(custom.replace(/[^\d]/g, "")) || 0 : (presets[preset] ?? 0);
+  const amount = foreign ? Math.round(entered / rates[foreign]) : entered;
+  const amountText = shown(entered);
+  const minimum = foreign ? Math.max(1, Math.ceil(donation.minimum * rates[foreign])) : donation.minimum;
   const fund = funds.find((x) => x.id === fundId)?.label ?? f.generalFund;
   const type = f.types[typeId][0];
-  const impactLine = f.impact[String(amount)];
+  // Foreign amounts use the line for the largest rupee preset they cover.
+  const impactKey = foreign ? Math.max(0, ...donation.presets.filter((p) => p <= amount)) : amount;
+  const impactLine = f.impact[String(impactKey)];
 
   const validate = () => {
     const e: Record<string, string> = {};
-    if (amount < donation.minimum) e.amount = fmt(f.errors.amount, { amount: pkr(donation.minimum) });
+    if (entered < minimum) e.amount = fmt(f.errors.amount, { amount: shown(minimum) });
     if (name.trim().length < 2) e.name = f.errors.name;
     if (!/^\+?[\d\s-]{10,15}$/.test(phone.trim())) e.phone = f.errors.phone;
     if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = f.errors.email;
@@ -202,7 +218,7 @@ export function DonateForm() {
     m.intro,
     "",
     `${m.reference}: ${reference}`,
-    `${m.amount}: ${pkr(amount)}${frequency === "monthly" ? ` ${m.monthly}` : ""}`,
+    `${m.amount}: ${amountText}${foreign ? ` (≈ ${pkr(amount)})` : ""}${frequency === "monthly" ? ` ${m.monthly}` : ""}`,
     `${m.fund}: ${fund}`,
     `${m.type}: ${type}`,
     `${m.paidVia}: ${methodLabel}`,
@@ -337,20 +353,20 @@ export function DonateForm() {
                   ]}
                 />
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                  {donation.presets.map((p) => {
-                    const active = preset === p;
+                  {presets.map((p, i) => {
+                    const active = preset === i;
                     return (
                       <motion.button
                         key={p}
                         type="button"
                         whileTap={{ scale: 0.95 }}
-                        onClick={() => setPreset(p)}
+                        onClick={() => setPreset(i)}
                         aria-pressed={active}
                         className={`rounded-2xl px-3 py-4 font-display font-semibold ring-1 transition-colors duration-300 ${
                           active ? "bg-brand-600 text-white ring-brand-600" : "bg-cream text-ink ring-ink/5 hover:bg-white hover:ring-brand-200"
                         }`}
                       >
-                        <span className="block text-[11px] font-medium opacity-70">{f.currency}</span>
+                        <span className="block text-[11px] font-medium opacity-70">{foreign ?? f.currency}</span>
                         {p.toLocaleString("en-PK")}
                       </motion.button>
                     );
@@ -377,13 +393,13 @@ export function DonateForm() {
                       className="overflow-hidden"
                     >
                       <label className="relative block pt-1">
-                        <span className="sr-only">{f.customAria}</span>
-                        <span className="pointer-events-none absolute start-4 top-1/2 mt-0.5 -translate-y-1/2 text-sm font-semibold text-muted">{f.currency}</span>
+                        <span className="sr-only">{fmt(f.customAria, { currency: foreign ?? f.currency })}</span>
+                        <span className="pointer-events-none absolute start-4 top-1/2 mt-0.5 -translate-y-1/2 text-sm font-semibold text-muted">{foreign ?? f.currency}</span>
                         <input
                           inputMode="numeric"
                           autoFocus
                           value={custom}
-                          onChange={(e) => setCustom(e.target.value.replace(/[^\d,]/g, ""))}
+                          onChange={(e) => setCustomEntry({ value: e.target.value.replace(/[^\d,]/g, ""), currency })}
                           placeholder={f.enterAmount}
                           className={`${inputClass} ps-16 font-display text-lg font-semibold`}
                         />
@@ -391,6 +407,10 @@ export function DonateForm() {
                     </motion.div>
                   )}
                 </AnimatePresence>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <CurrencyNote className="min-w-0 flex-1" />
+                  <CurrencySwitcher className="ms-auto" />
+                </div>
                 {errors.amount && <p className="text-sm text-rose-600">{errors.amount}</p>}
                 <AnimatePresence mode="wait">
                   {impactLine && (
@@ -402,7 +422,7 @@ export function DonateForm() {
                       className="flex items-center gap-2 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800"
                     >
                       <HandHeart size={17} className="shrink-0 text-brand-600" />
-                      {fmt(impactLine, { amount: pkr(amount) })}
+                      {fmt(impactLine, { amount: amountText })}
                     </motion.p>
                   )}
                 </AnimatePresence>
@@ -448,7 +468,7 @@ export function DonateForm() {
                 type="submit"
                 className="group flex w-full items-center justify-center gap-2 rounded-full bg-brand-600 px-7 py-4 text-base font-semibold text-white shadow-xl shadow-brand-600/25 transition-all hover:-translate-y-0.5 hover:bg-brand-700"
               >
-                {fmt(f.continue, { amount: pkr(amount) })}
+                {fmt(f.continue, { amount: amountText })}
                 <Arrow />
               </button>
             </motion.form>
@@ -519,7 +539,7 @@ export function DonateForm() {
                       {method === "bank" ? f.bankHeading : f.jazzHeading}
                     </p>
                     <span className="shrink-0 rounded-full bg-white px-3 py-1 font-display text-sm font-bold text-brand-700 ring-1 ring-ink/5">
-                      {pkr(amount)}
+                      {amountText}
                     </span>
                   </div>
                   {method === "bank" ? (
@@ -586,7 +606,7 @@ export function DonateForm() {
             animate={{ y: 0, opacity: 1 }}
             className="relative mt-3 font-display text-4xl font-bold tracking-tight sm:text-5xl"
           >
-            {pkr(amount)}
+            {amountText}
           </motion.p>
           <p className="relative mt-1 text-sm text-white/70">{frequency === "monthly" ? f.everyMonth : f.oneTime}</p>
 

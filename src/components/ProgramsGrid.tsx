@@ -5,13 +5,14 @@ import { ArrowUpRight, X } from "lucide-react";
 import Image, { type ImageLoader } from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { fmt, pkr } from "@/i18n/config";
+import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { cloudinaryUrl } from "@/lib/gallery-shared";
 import { programText, type Program } from "@/lib/programs-shared";
 import { projectTones } from "@/lib/projects-shared";
 import { whatsappLink } from "@/lib/site";
 import { categoryIcons } from "./admin-ui";
+import { CurrencyNote, CurrencySwitcher, Price } from "./currency";
 import { DetailIcon } from "./program-icons";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -29,7 +30,12 @@ export function ProgramsGrid({ programs, cloud }: { programs: Program[]; cloud: 
 
   return (
     <>
-      <ul className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {programs.some((p) => p.price > 0) && (
+        <div className="mt-10 flex justify-end">
+          <CurrencySwitcher />
+        </div>
+      )}
+      <ul className={`${programs.some((p) => p.price > 0) ? "mt-4" : "mt-14"} grid gap-5 sm:grid-cols-2 lg:grid-cols-3`}>
         {programs.map((p, i) => {
           const text = programText(p, lang);
           const Icon = categoryIcons[p.category];
@@ -115,10 +121,11 @@ export function ProgramsGrid({ programs, cloud }: { programs: Program[]; cloud: 
                       {p.price > 0 && (
                         <>
                           <span className="text-muted">{pg.from} </span>
-                          <span className="font-semibold text-brand-700">
-                            {pkr(p.price, lang)}
-                            {p.monthly && ` ${pg.perMonth}`}
-                          </span>
+                          <Price
+                            amount={p.price}
+                            suffix={p.monthly && ` ${pg.perMonth}`}
+                            className="font-semibold text-brand-700"
+                          />
                         </>
                       )}
                     </p>
@@ -270,10 +277,11 @@ function ProgramSheet({
             {p.price > 0 && (
               <p className="me-auto text-sm">
                 <span className="text-muted">{pg.from} </span>
-                <span className="font-display text-xl font-bold text-brand-700">
-                  {pkr(p.price, lang)}
-                  {p.monthly && <span className="text-sm font-semibold"> {pg.perMonth}</span>}
-                </span>
+                <Price
+                  amount={p.price}
+                  suffix={p.monthly && <span className="text-sm font-semibold"> {pg.perMonth}</span>}
+                  className="font-display text-xl font-bold text-brand-700"
+                />
               </p>
             )}
             <a
@@ -291,6 +299,7 @@ function ProgramSheet({
               {t.nav.donateNow}
             </Link>
           </div>
+          {p.price > 0 && <CurrencyNote className="mt-3" />}
         </div>
       </motion.div>
     </motion.div>

@@ -72,6 +72,12 @@ export const en = {
     switchLabel: "اقرأ بالعربية", // shown on the English site, so it is written in Arabic
   },
 
+  currency: {
+    label: "Currency",
+    note: "Converted at the rate of {date}. Donations are received in PKR.",
+    noteOffline: "Approximate conversion. Donations are received in PKR.",
+    ratesBy: "Rates by Exchange Rate API",
+  },
   whatsapp: {
     default: "Assalam-o-Alaikum! I would like to start a charity project.",
     startProject: "Assalam-o-Alaikum! I would like to start a project.",
@@ -383,7 +389,7 @@ export const en = {
     currency: "PKR",
     custom: "Custom",
     other: "Other",
-    customAria: "Custom amount in PKR",
+    customAria: "Custom amount in {currency}",
     enterAmount: "Enter amount",
     // Shown under the amount buttons. TODO: replace with your real cost figures.
     impact: {
