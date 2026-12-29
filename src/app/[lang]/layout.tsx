@@ -8,7 +8,12 @@ import { I18nProvider } from "@/i18n/client";
 import { dirOf, hasLocale, locales, ogLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/server";
 import { getRates } from "@/lib/currency";
-import { JsonLd, languageAlternates, organizationSchema, websiteSchema } from "@/lib/seo";
+import {
+  JsonLd,
+  languageAlternates,
+  organizationSchema,
+  websiteSchema,
+} from "@/lib/seo";
 import { site } from "@/lib/site";
 import "../globals.css";
 
@@ -46,7 +51,9 @@ export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));
 }
 
-export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const t = getDictionary(lang);
@@ -65,7 +72,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     openGraph: {
       type: "website",
       locale: ogLocale[lang],
-      alternateLocale: locales.filter((l) => l !== lang).map((l) => ogLocale[l]),
+      alternateLocale: locales
+        .filter((l) => l !== lang)
+        .map((l) => ogLocale[l]),
       url: `/${lang}`,
       siteName: t.name,
       title: `${t.name} | ${t.tagline}`,
@@ -106,7 +115,10 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+export default async function RootLayout({
+  children,
+  params,
+}: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const t = getDictionary(lang);
@@ -120,7 +132,10 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       data-scroll-behavior="smooth"
       className={`${poppins.variable} ${fraunces.variable} ${cairo.variable} ${amiri.variable} antialiased`}
     >
-      <body className="min-h-full bg-cream font-sans text-ink">
+      <body
+        className="min-h-full bg-cream font-sans text-ink"
+        suppressHydrationWarning
+      >
         <JsonLd data={[organizationSchema(lang), websiteSchema(lang)]} />
         <I18nProvider lang={lang} t={t}>
           <ScrollToTop />
