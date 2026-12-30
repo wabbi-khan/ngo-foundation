@@ -4,6 +4,8 @@ import type { ProgramIcon } from "./site";
 export const PROJECT_TAG = "hafsa-project";
 export const PROJECT_FOLDER = "hafsa-projects";
 export const MAX_PROJECTS = 60;
+/** Extra photos per project, shown in the gallery under the project's own tab. */
+export const MAX_PROJECT_PHOTOS = 30;
 
 export const projectCategories: ProgramIcon[] = ["droplets", "landmark", "school", "stethoscope", "wheat", "heart"];
 export const projectStatuses = ["completed", "inProgress"] as const;
@@ -18,13 +20,17 @@ export type ProjectText = {
 };
 export const DESCRIPTION_MAX = 400;
 
+export type ProjectPhoto = { id: string; width: number; height: number };
+
 export type Project = {
   id: string;
   status: ProjectStatus;
   year: string;
   category: ProgramIcon;
   /** Cover photo on Cloudinary; projects without one show a coloured illustration. */
-  image?: { id: string; width: number; height: number };
+  image?: ProjectPhoto;
+  /** More photos from the project site (the cover is not repeated here). */
+  photos: ProjectPhoto[];
   en: ProjectText;
   /** Arabic text; any empty field falls back to English. */
   ar: ProjectText;
@@ -81,12 +87,29 @@ export function cleanProject(v: unknown): Project | null {
   const en = text(o.en);
   if (!id || !status || !category || !year || !en.title || !en.location) return null;
 
-  let image: Project["image"];
-  const img = o.image as Record<string, unknown> | undefined;
-  if (img && typeof img.id === "string" && new RegExp(`^${PROJECT_FOLDER}/[\\w-]+$`).test(img.id)) {
-    const w = Number(img.width);
-    const h = Number(img.height);
-    if (w > 0 && h > 0) image = { id: img.id, width: Math.round(w), height: Math.round(h) };
+  const image = cleanPhoto(o.image);
+  const seen = new Set(image ? [image.id] : []);
+  const photos: ProjectPhoto[] = [];
+  for (const raw of Array.isArray(o.photos) ? o.photos : []) {
+    const ph = cleanPhoto(raw);
+    if (!ph || seen.has(ph.id)) continue;
+    seen.add(ph.id);
+    photos.push(ph);
+    if (photos.length >= MAX_PROJECT_PHOTOS) break;
   }
-  return { id, status, year, category, ...(image ? { image } : {}), en, ar: text(o.ar) };
+  return { id, status, year, category, ...(image ? { image } : {}), photos, en, ar: text(o.ar) };
+}
+
+/** A photo reference from untrusted input: only plain ids in the projects folder. */
+function cleanPhoto(v: unknown): ProjectPhoto | undefined {
+  const img = v as Record<string, unknown> | undefined;
+  if (!img || typeof img.id !== "string" || !new RegExp(`^${PROJECT_FOLDER}/[\\w-]+$`).test(img.id)) return undefined;
+  const w = Number(img.width);
+  const h = Number(img.height);
+  return w > 0 && h > 0 ? { id: img.id, width: Math.round(w), height: Math.round(h) } : undefined;
+}
+
+/** Every photo of a project: the cover first, then the others. This is its gallery album. */
+export function projectAlbum(p: Project): ProjectPhoto[] {
+  return p.image ? [p.image, ...p.photos] : p.photos;
 }

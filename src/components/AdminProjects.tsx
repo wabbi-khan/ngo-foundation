@@ -1,23 +1,26 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, ArrowDown, ArrowUp, Check, Loader2, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowDown, ArrowUp, Check, Images, Loader2, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
 import type { User } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
 import { cloudinaryUrl } from "@/lib/gallery-shared";
-import { deleteProjectImage, saveProjects, signProjectUpload } from "@/lib/projects-actions";
+import { deleteProjectImages, saveProjects, signProjectUpload } from "@/lib/projects-actions";
 import {
+  MAX_PROJECT_PHOTOS,
   MAX_PROJECTS,
+  projectAlbum,
   projectCategories,
   projectTones,
   type Project,
+  type ProjectPhoto,
   type ProjectStatus,
   type ProjectText,
   DESCRIPTION_MAX,
 } from "@/lib/projects-shared";
 import type { ProgramIcon } from "@/lib/site";
 import { categoryNames, inputClass, toWebp, upload } from "./admin-shared";
-import { categoryIcons as icons, IconButton, PhotoPicker, TextField } from "./admin-ui";
+import { categoryIcons as icons, IconButton, MultiPhotoPicker, PhotoPicker, TextField } from "./admin-ui";
 
 const statusNames: Record<ProjectStatus, string> = { completed: "Completed", inProgress: "In progress" };
 const emptyText: ProjectText = { title: "", location: "", impact: "", description: "" };
@@ -27,6 +30,7 @@ const newProject = (): Project => ({
   status: "completed",
   year: String(new Date().getFullYear()),
   category: "droplets",
+  photos: [],
   en: { ...emptyText },
   ar: { ...emptyText },
 });
@@ -103,16 +107,17 @@ export function AdminProjects({
       list.filter((x) => x.id !== p.id),
       `“${p.en.title}” deleted.`,
     );
-    if (!err && p.image) await deleteProjectImage(await user.getIdToken(), p.image.id);
+    const ids = projectAlbum(p).map((ph) => ph.id);
+    if (!err && ids.length) await deleteProjectImages(await user.getIdToken(), ids);
     setBusy(null);
   };
 
-  /** Called by the editor once its photo (if any) is uploaded. */
-  const saveOne = async (project: Project, isNew: boolean, oldImage?: string) => {
+  /** Called by the editor once its photos are uploaded. `dropped` are photos the project no longer uses. */
+  const saveOne = async (project: Project, isNew: boolean, dropped: string[]) => {
     const next = isNew ? [project, ...list] : list.map((x) => (x.id === project.id ? project : x));
     const err = await persist(next, isNew ? `“${project.en.title}” added to the homepage.` : `“${project.en.title}” updated.`);
     if (!err) {
-      if (oldImage && oldImage !== project.image?.id) await deleteProjectImage(await user.getIdToken(), oldImage);
+      if (dropped.length) await deleteProjectImages(await user.getIdToken(), dropped);
       setEditing(null);
     }
     return err;
@@ -182,6 +187,11 @@ export function AdminProjects({
                       {statusNames[p.status]}
                     </span>
                     <span className="rounded-full bg-brand-50 px-2 py-0.5 text-brand-700">{categoryNames[p.category]}</span>
+                    {p.photos.length > 0 && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-cream px-2 py-0.5 text-ink/70 ring-1 ring-ink/10">
+                        <Images size={11} /> {p.photos.length} photo{p.photos.length === 1 ? "" : "s"} in gallery
+                      </span>
+                    )}
                     {p.en.description && <span className="rounded-full bg-cream px-2 py-0.5 text-ink/70 ring-1 ring-ink/10">Flips to description</span>}
                     {!p.ar.title && <span className="rounded-full bg-gold-100 px-2 py-0.5 text-brand-900">No Arabic text</span>}
                   </div>
@@ -247,15 +257,19 @@ function ProjectEditor({
   districts: string[];
   user: User;
   onCancel: () => void;
-  onSave: (project: Project, isNew: boolean, oldImage?: string) => Promise<string | null>;
+  onSave: (project: Project, isNew: boolean, dropped: string[]) => Promise<string | null>;
 }) {
   const [draft, setDraft] = useState(initial);
   const [file, setFile] = useState<{ file: File; preview: string } | null>(null);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [addToGallery, setAddToGallery] = useState(true);
   const [district, setDistrict] = useState(() => districts.find((d) => initial.en.location.includes(d)) ?? "");
+  // Extra photos: the saved ones still kept, plus newly chosen files (uploaded on save).
+  const [kept, setKept] = useState<ProjectPhoto[]>(initial.photos);
+  const [added, setAdded] = useState<{ key: string; file: File; preview: string }[]>([]);
   const [step, setStep] = useState<"idle" | "converting" | "uploading" | "saving">("idle");
   const [progress, setProgress] = useState(0);
+  const [current, setCurrent] = useState<{ n: number; total: number } | null>(null);
   const [sizes, setSizes] = useState<{ before: number; after?: number } | null>(null);
   const [error, setError] = useState("");
   const firstField = useRef<HTMLInputElement>(null);
@@ -283,6 +297,13 @@ function ProjectEditor({
     if (file) URL.revokeObjectURL(file.preview);
   }, [file]);
 
+  // Free the previews of chosen photos when the editor closes.
+  const addedRef = useRef(added);
+  useEffect(() => {
+    addedRef.current = added;
+  }, [added]);
+  useEffect(() => () => addedRef.current.forEach((a) => URL.revokeObjectURL(a.preview)), []);
+
   const pick = (f: File) => {
     setFile({ file: f, preview: URL.createObjectURL(f) });
     setSizes({ before: f.size });
@@ -296,36 +317,58 @@ function ProjectEditor({
     if (!/^(19|20)\d{2}$/.test(draft.year)) return setError("Please enter a year like 2026.");
 
     let project: Project = { ...draft };
-    let uploadedId: string | undefined;
+    const uploaded: string[] = [];
+    // Converts one file to WebP and uploads it; returns the stored photo.
+    const send = async (f: File, n: number, total: number, gallery: boolean): Promise<ProjectPhoto> => {
+      setCurrent({ n, total });
+      setStep("converting");
+      const blob = await toWebp(f);
+      if (n === 1 && file && f === file.file) setSizes({ before: f.size, after: blob.size });
+      setStep("uploading");
+      setProgress(0);
+      const signed = await signProjectUpload(await user.getIdToken(), {
+        addToGallery: gallery,
+        caption: draft.en.title,
+        category: draft.category,
+        district,
+      });
+      if (!signed.ok) throw new Error(signed.error);
+      const res = await upload(signed.data.url, signed.data.fields, blob, setProgress);
+      uploaded.push(res.public_id);
+      return { id: res.public_id, width: res.width, height: res.height };
+    };
     try {
+      const total = (file ? 1 : 0) + added.length;
+      let n = 0;
       if (file) {
-        setStep("converting");
-        const blob = await toWebp(file.file);
-        setSizes({ before: file.file.size, after: blob.size });
-        setStep("uploading");
-        const signed = await signProjectUpload(await user.getIdToken(), {
-          addToGallery,
-          caption: draft.en.title,
-          category: draft.category,
-          district,
-        });
-        if (!signed.ok) throw new Error(signed.error);
-        const res = await upload(signed.data.url, signed.data.fields, blob, setProgress);
-        uploadedId = res.public_id;
-        project = { ...project, image: { id: res.public_id, width: res.width, height: res.height } };
+        project = { ...project, image: await send(file.file, ++n, total, addToGallery) };
       } else if (removePhoto) {
         project = { ...project, image: undefined };
       }
+      const fresh: ProjectPhoto[] = [];
+      for (const a of added) fresh.push(await send(a.file, ++n, total, false));
+      project = { ...project, photos: [...kept, ...fresh] };
+
       setStep("saving");
-      const err = await onSave(project, isNew, initial.image?.id);
+      setCurrent(null);
+      // Photos this project used before but not any more: a replaced/removed cover, removed extras.
+      const now = new Set(projectAlbum(project).map((ph) => ph.id));
+      const dropped = projectAlbum(initial).map((ph) => ph.id).filter((id) => !now.has(id));
+      const err = await onSave(project, isNew, dropped);
       if (err) throw new Error(err);
     } catch (err) {
-      // Don't leave an unused photo behind if saving failed.
-      if (uploadedId) await deleteProjectImage(await user.getIdToken(), uploadedId);
+      // Don't leave unused photos behind if saving failed.
+      if (uploaded.length) await deleteProjectImages(await user.getIdToken(), uploaded);
       setError(err instanceof Error ? err.message : "Could not save the project.");
       setStep("idle");
+      setCurrent(null);
     }
   };
+
+  const tiles = [
+    ...kept.map((ph) => ({ key: ph.id, src: cloudinaryUrl(cloud, ph.id, 300), isNew: false })),
+    ...added.map((a) => ({ key: a.key, src: a.preview, isNew: true })),
+  ];
 
   const previewSrc = file?.preview ?? (removePhoto ? undefined : initial.image ? cloudinaryUrl(cloud, initial.image.id, 900) : undefined);
 
@@ -346,7 +389,7 @@ function ProjectEditor({
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: 40, opacity: 0 }}
         transition={{ type: "spring", stiffness: 320, damping: 32 }}
-        className="flex max-h-[94vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[2rem] bg-white shadow-2xl sm:rounded-[2rem]"
+        className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[2rem] bg-white shadow-2xl sm:rounded-[2rem]"
       >
         <div className="flex items-center justify-between border-b border-ink/5 px-6 py-4">
           <h2 id="project-editor-title" className="font-display text-xl font-bold">
@@ -364,9 +407,11 @@ function ProjectEditor({
         </div>
 
         <div className="grid flex-1 gap-6 overflow-y-auto p-6 md:grid-cols-[1fr_1.25fr]">
-          {/* Photo */}
+          {/* Photos */}
           <div>
-            <p className="mb-1.5 text-sm font-medium">Cover photo</p>
+            <p className="mb-1.5 text-sm font-medium">
+              Thumbnail <span className="font-normal text-muted">(the photo on the homepage card)</span>
+            </p>
             <PhotoPicker
               previewSrc={previewSrc}
               fallback={<Cover project={{ ...draft, image: undefined }} cloud={cloud} className="relative h-full w-full" />}
@@ -386,6 +431,34 @@ function ProjectEditor({
               districts={districts}
               captionHint="Uses the project title as the caption."
             />
+
+            <div className="mt-6">
+              <p className="text-sm font-medium">Project photos</p>
+              <p className="mb-2 mt-0.5 text-xs text-muted">
+                More photos from this project. Visitors see them in the gallery under this project&apos;s own tab, opened
+                from the homepage card.
+              </p>
+              <MultiPhotoPicker
+                tiles={tiles}
+                max={MAX_PROJECT_PHOTOS}
+                busy={busy}
+                onAdd={(files) =>
+                  setAdded((a) => [
+                    ...a,
+                    ...files.map((f) => ({ key: `new-${Math.random().toString(36).slice(2)}`, file: f, preview: URL.createObjectURL(f) })),
+                  ])
+                }
+                onRemove={(key) => {
+                  const a = added.find((x) => x.key === key);
+                  if (a) {
+                    URL.revokeObjectURL(a.preview);
+                    setAdded((list) => list.filter((x) => x.key !== key));
+                  } else {
+                    setKept((list) => list.filter((ph) => ph.id !== key));
+                  }
+                }}
+              />
+            </div>
           </div>
 
           {/* Details */}
@@ -488,9 +561,13 @@ function ProjectEditor({
             {error ? (
               <span className="font-medium text-rose-600">{error}</span>
             ) : step === "converting" ? (
-              <span className="text-muted">Converting photo to WebP…</span>
+              <span className="text-muted">
+                Converting photo{current && current.total > 1 ? ` ${current.n} of ${current.total}` : ""} to WebP…
+              </span>
             ) : step === "uploading" ? (
-              <span className="text-muted">Uploading photo {Math.round(progress * 100)}%</span>
+              <span className="text-muted">
+                Uploading photo{current && current.total > 1 ? ` ${current.n} of ${current.total}` : ""} · {Math.round(progress * 100)}%
+              </span>
             ) : step === "saving" ? (
               <span className="text-muted">Saving…</span>
             ) : null}

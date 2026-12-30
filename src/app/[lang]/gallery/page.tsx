@@ -10,6 +10,9 @@ import { ogLocale } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { en } from "@/i18n/dictionaries/en";
 import { cloudName, getGalleryPhotos } from "@/lib/gallery";
+import type { GalleryAlbum } from "@/lib/gallery-shared";
+import { getProjects } from "@/lib/projects";
+import { projectAlbum, projectText } from "@/lib/projects-shared";
 import { breadcrumbSchema, JsonLd, languageAlternates, webPageSchema } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,10 +37,28 @@ export default async function GalleryPage() {
   const { lang, t } = await getI18n();
   const g = t.gallery;
   // Districts are saved in English from the admin page; show them in the page language.
-  const photos = (await getGalleryPhotos()).map((p) => {
+  const [galleryPhotos, { projects }] = await Promise.all([getGalleryPhotos(), getProjects()]);
+  const photos = galleryPhotos.map((p) => {
     const i = en.regions.indexOf(p.district);
     return i >= 0 ? { ...p, district: t.regions[i] ?? p.district } : p;
   });
+  // Each project with extra photos gets its own tab (the homepage card links straight to it).
+  const albums: GalleryAlbum[] = projects
+    .filter((p) => p.photos.length > 0)
+    .map((p) => {
+      const text = projectText(p, lang);
+      return {
+        id: p.id,
+        title: text.title,
+        photos: projectAlbum(p).map((ph) => ({
+          ...ph,
+          caption: text.title,
+          category: p.category,
+          district: text.location,
+          createdAt: "",
+        })),
+      };
+    });
 
   return (
     <>
@@ -83,7 +104,7 @@ export default async function GalleryPage() {
 
         <section aria-label={t.nav.gallery} className="relative pb-24">
           <div className="mx-auto max-w-6xl px-5">
-            <GalleryGrid photos={photos} cloud={cloudName} />
+            <GalleryGrid photos={photos} albums={albums} cloud={cloudName} />
           </div>
         </section>
       </main>

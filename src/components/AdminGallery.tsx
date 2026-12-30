@@ -11,6 +11,7 @@ import {
   Eye,
   EyeOff,
   ImagePlus,
+  Plus,
   Loader2,
   LogOut,
   Trash2,
@@ -406,6 +407,18 @@ function Uploader({ user, districts }: { user: User; districts: string[] }) {
 
   const pending = items.filter((i) => i.status === "ready" || i.status === "error").length;
 
+  /** The top selects set the value for new photos and for every photo still waiting to upload. */
+  const setForAll = (patch: Partial<{ category: GalleryCategory; district: string }>) => {
+    setDefaults((d) => ({ ...d, ...patch }));
+    setItems((list) => list.map((i) => (i.status === "ready" || i.status === "error" ? { ...i, ...patch } : i)));
+  };
+
+  const clearAll = () =>
+    setItems((list) => {
+      list.forEach((i) => URL.revokeObjectURL(i.preview));
+      return [];
+    });
+
   return (
     <section className="rounded-[2rem] bg-white p-5 shadow-[0_30px_80px_-40px_rgba(8,64,112,0.3)] ring-1 ring-ink/5 sm:p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -417,10 +430,10 @@ function Uploader({ user, districts }: { user: User; districts: string[] }) {
         </div>
         <div className="flex flex-wrap gap-2 text-sm">
           <label className="flex items-center gap-2">
-            <span className="text-muted">Category for new photos</span>
+            <span className="text-muted">Category for all photos</span>
             <select
               value={defaults.category}
-              onChange={(e) => setDefaults((d) => ({ ...d, category: e.target.value as GalleryCategory }))}
+              onChange={(e) => setForAll({ category: e.target.value as GalleryCategory })}
               className={`${inputClass} w-auto py-2`}
             >
               {galleryCategories.map((c) => (
@@ -434,7 +447,7 @@ function Uploader({ user, districts }: { user: User; districts: string[] }) {
             <span className="text-muted">District</span>
             <select
               value={defaults.district}
-              onChange={(e) => setDefaults((d) => ({ ...d, district: e.target.value }))}
+              onChange={(e) => setForAll({ district: e.target.value })}
               className={`${inputClass} w-auto py-2`}
             >
               <option value="">None</option>
@@ -459,15 +472,26 @@ function Uploader({ user, districts }: { user: User; districts: string[] }) {
           setDrag(false);
           add(e.dataTransfer.files);
         }}
-        className={`mt-6 flex w-full flex-col items-center justify-center gap-3 rounded-3xl border-2 border-dashed px-6 py-12 text-center transition-colors ${
-          drag ? "border-brand-500 bg-brand-50" : "border-brand-200 bg-cream hover:border-brand-400 hover:bg-brand-50/60"
-        }`}
+        disabled={busy}
+        className={`mt-6 flex w-full items-center justify-center rounded-3xl border-2 border-dashed px-6 text-center transition-colors disabled:opacity-50 ${
+          items.length ? "gap-4 py-5" : "flex-col gap-3 py-12"
+        } ${drag ? "border-brand-500 bg-brand-50" : "border-brand-200 bg-cream hover:border-brand-400 hover:bg-brand-50/60"}`}
       >
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm ring-1 ring-ink/5">
-          <UploadCloud size={26} />
+        <span
+          className={`flex shrink-0 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm ring-1 ring-ink/5 ${
+            items.length ? "h-11 w-11" : "h-14 w-14"
+          }`}
+        >
+          {items.length ? <Plus size={22} /> : <UploadCloud size={26} />}
         </span>
-        <span className="font-semibold">Drop photos here, or click to choose</span>
-        <span className="text-sm text-muted">JPG, PNG or WebP · you can select many at once</span>
+        <span className={`flex flex-col gap-1 ${items.length ? "text-start" : ""}`}>
+          <span className="font-semibold">
+            {items.length ? "Add more photos" : "Drop photos here, or click to choose several"}
+          </span>
+          <span className="text-sm text-muted">
+            Select many at once: hold ⌘ (Mac) or Ctrl (Windows) to pick several, or Shift for a range · JPG, PNG or WebP
+          </span>
+        </span>
       </button>
       <input
         ref={inputRef}
@@ -483,7 +507,21 @@ function Uploader({ user, districts }: { user: User; districts: string[] }) {
 
       <AnimatePresence initial={false}>
         {items.length > 0 && (
-          <motion.ul initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-6 space-y-3">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mt-6">
+          <div className="mb-3 flex items-center justify-between gap-3 text-sm">
+            <span className="font-semibold text-brand-700">
+              {items.length} photo{items.length > 1 ? "s" : ""} selected
+            </span>
+            <button
+              type="button"
+              onClick={clearAll}
+              disabled={busy}
+              className="rounded-full px-3 py-1.5 font-medium text-muted hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+            >
+              Remove all
+            </button>
+          </div>
+          <ul className="space-y-3">
             <AnimatePresence initial={false}>
               {items.map((it) => (
                 <motion.li
@@ -563,7 +601,8 @@ function Uploader({ user, districts }: { user: User; districts: string[] }) {
                 </motion.li>
               ))}
             </AnimatePresence>
-          </motion.ul>
+          </ul>
+          </motion.div>
         )}
       </AnimatePresence>
 

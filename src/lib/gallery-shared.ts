@@ -18,6 +18,9 @@ export type GalleryPhoto = {
   createdAt: string;
 };
 
+/** A project's photos, shown under the project's own tab in the gallery. */
+export type GalleryAlbum = { id: string; title: string; photos: GalleryPhoto[] };
+
 export const isCategory = (v: string): v is GalleryCategory =>
   (galleryCategories as readonly string[]).includes(v);
 

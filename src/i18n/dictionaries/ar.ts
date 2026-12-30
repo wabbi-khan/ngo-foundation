@@ -227,6 +227,8 @@ export const ar: Dictionary = {
     nextText: "اختر بئرًا أو مسجدًا أو مدرسة أو مخيمًا، وسنبنيه باسمك أو باسم من تحب.",
     startProject: "ابدأ مشروعك",
     flipHint: "انقر أو اضغط Enter لقراءة المزيد",
+    seePhotos: "شاهد الصور ({count})",
+    seePhotosAria: "شاهد صور {project}",
     keepScrolling: "← تابع التمرير",
   },
 
@@ -435,6 +437,7 @@ export const ar: Dictionary = {
     titleAccent: "الأمل",
     titleAfter: "من الميدان",
     intro: "صور حقيقية من مواقع مشاريعنا: كل بئر وفصل دراسي وابتسامة كان عطاؤكم سببًا فيها.",
+    projectPhotos: "صور من {project}",
     all: "الكل",
     other: "أخرى",
     photos: "عدد الصور: {count}",

@@ -12,6 +12,7 @@ import {
   ArrowRight,
   Droplets,
   HeartHandshake,
+  Images,
   Landmark,
   MapPin,
   RotateCw,
@@ -19,11 +20,14 @@ import {
   Stethoscope,
   Wheat,
 } from "lucide-react";
-import Image, { type ImageLoader } from "next/image";
+import { type ImageLoader } from "next/image";
+import { LoadingImage } from "./LoadingImage";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { cloudinaryUrl } from "@/lib/gallery-shared";
-import { projectText, projectTones, type Project } from "@/lib/projects-shared";
+import { projectAlbum, projectText, projectTones, type Project } from "@/lib/projects-shared";
 import { whatsappLink, type ProgramIcon } from "@/lib/site";
 import { Arrow } from "./Arrow";
 import { Pattern } from "./Pattern";
@@ -154,6 +158,9 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
             const text = projectText(p, lang);
             const hasDescription = Boolean(text.description);
             const isFlipped = hasDescription && flipped === p.id;
+            // Projects with extra photos open the gallery on their own tab.
+            const photoCount = p.photos.length > 0 ? projectAlbum(p).length : 0;
+            const galleryHref = `/${lang}/gallery?project=${encodeURIComponent(p.id)}`;
             return (
               <motion.article
                 key={p.id}
@@ -183,7 +190,7 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
                   {/* Front */}
                   <div
                     aria-hidden={isFlipped || undefined}
-                    className="h-full overflow-hidden rounded-[2rem] bg-cream ring-1 ring-ink/5 transition-shadow duration-500 [backface-visibility:hidden] group-hover:shadow-[0_40px_80px_-40px_rgba(8,64,112,0.45)]"
+                    className="relative h-full overflow-hidden rounded-[2rem] bg-cream ring-1 ring-ink/5 transition-shadow duration-500 [backface-visibility:hidden] group-hover:shadow-[0_40px_80px_-40px_rgba(8,64,112,0.45)]"
                   >
                     <div
                       className={`relative h-[min(34vh,280px)] overflow-hidden bg-gradient-to-br ${projectTones[p.category]}`}
@@ -193,14 +200,14 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
                       </div>
                       {p.image && !broken.includes(p.image.id) ? (
                         <>
-                          <Image
+                          <LoadingImage
                             loader={loader}
                             src={p.image.id}
                             alt={text.title}
                             fill
                             sizes="(min-width: 640px) 400px, 78vw"
                             onError={() => setBroken((b) => [...b, p.image!.id])}
-                            className="object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+                            className="object-cover group-hover:scale-110"
                           />
                           {/* Keeps the badges and number readable on any photo */}
                           <span className="absolute inset-0 bg-gradient-to-t from-brand-900/55 via-transparent to-brand-900/25" />
@@ -223,6 +230,11 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
                       <span className="absolute bottom-4 start-5 font-display text-6xl font-bold text-white/70">
                         {String(i + 1).padStart(2, "0")}
                       </span>
+                      {photoCount > 0 && (
+                        <span className="absolute bottom-5 end-5 inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-brand-800 backdrop-blur">
+                          <Images size={14} aria-hidden /> {photoCount}
+                        </span>
+                      )}
                     </div>
                     <div className="p-6 sm:p-7">
                       <p className="flex items-center gap-1.5 text-sm text-muted">
@@ -234,12 +246,22 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-ink/10 transition-all duration-300 group-hover:bg-brand-600 group-hover:text-white group-hover:ring-brand-600">
                           {hasDescription ? (
                             <RotateCw size={16} aria-hidden className="transition-transform duration-500 group-hover:rotate-180" />
+                          ) : photoCount > 0 ? (
+                            <Images size={17} aria-hidden />
                           ) : (
                             <ArrowRight size={17} className="transition-transform duration-300 rtl:-scale-x-100 group-hover:-rotate-45 rtl:group-hover:rotate-45" />
                           )}
                         </span>
                       </div>
                     </div>
+                    {/* No description: the whole card opens the project's photos */}
+                    {!hasDescription && photoCount > 0 && (
+                      <Link
+                        href={galleryHref}
+                        aria-label={fmt(pt.seePhotosAria, { project: text.title })}
+                        className="absolute inset-0 z-10 rounded-[2rem] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-500/40"
+                      />
+                    )}
                   </div>
 
                   {/* Back: the description */}
@@ -267,6 +289,21 @@ export function ProjectsSlider({ projects, cloud }: { projects: Project[]; cloud
                       </p>
                       {text.impact && (
                         <p className="relative mt-4 border-t border-white/15 pt-4 text-sm font-semibold text-gold-300">{text.impact}</p>
+                      )}
+                      {photoCount > 0 && (
+                        <Link
+                          href={galleryHref}
+                          tabIndex={isFlipped ? 0 : -1}
+                          aria-label={fmt(pt.seePhotosAria, { project: text.title })}
+                          // Don't let the tap that follows the link flip the card back.
+                          onPointerUp={(e) => e.stopPropagation()}
+                          onKeyDown={(e) => e.stopPropagation()}
+                          className="relative mt-4 inline-flex items-center gap-2 self-start rounded-full bg-gold-400 px-5 py-2.5 text-sm font-semibold text-brand-900 transition hover:-translate-y-0.5 hover:bg-gold-300"
+                        >
+                          <Images size={16} aria-hidden />
+                          {fmt(pt.seePhotos, { count: photoCount })}
+                          <ArrowRight size={15} aria-hidden className="rtl:-scale-x-100" />
+                        </Link>
                       )}
                     </div>
                   )}

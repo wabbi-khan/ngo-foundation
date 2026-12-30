@@ -88,6 +88,9 @@ src/
 - If that file doesn't exist yet, `sampleProjectList()` (from `site.ts` + dictionaries) is shown.
 - Each project has `en` and `ar` text. Empty Arabic fields fall back to English (`projectText()`).
 - An optional `description` makes the homepage card flip over on hover or tap.
+- `image` is the card thumbnail; `photos` (up to 30) are extra photos uploaded from the project editor (same folder and tag, not in the gallery tag). `projectAlbum()` = thumbnail + photos.
+- Projects with photos get their own tab on the gallery page. Homepage cards link to `/[lang]/gallery?project=<id>`; `GalleryGrid` reads `?project=` in a small Suspense-wrapped component so the gallery stays prerendered. Project photos also appear under "All" and their category.
+- Removed or replaced project photos are cleaned up with `deleteProjectImages()` after a successful save (skips photos another project still uses).
 
 ### Programs
 

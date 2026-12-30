@@ -267,6 +267,8 @@ export const en = {
       "Choose a well, masjid, school or camp, and we'll build it in your name or for a loved one.",
     startProject: "Start a project",
     flipHint: "tap or press Enter to read more",
+    seePhotos: "See {count} photos",
+    seePhotosAria: "See the photos of {project}",
     keepScrolling: "Keep scrolling →",
   },
 
@@ -493,6 +495,7 @@ export const en = {
     titleAfter: "from the field",
     intro:
       "Real photos from our project sites: every well, classroom and smile your support made possible.",
+    projectPhotos: "Photos from {project}",
     all: "All",
     other: "Other",
     photos: "{count} photos",

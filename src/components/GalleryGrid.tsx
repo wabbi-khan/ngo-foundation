@@ -3,7 +3,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, ImageIcon, ImageOff, Loader2, MapPin, X } from "lucide-react";
 import Image, { type ImageLoader } from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import {
@@ -11,6 +12,7 @@ import {
   categoryLabel,
   cloudinaryUrl,
   galleryCategories,
+  type GalleryAlbum,
   type GalleryCategory,
   type GalleryPhoto,
 } from "@/lib/gallery-shared";
@@ -27,24 +29,67 @@ function tileClass(p: GalleryPhoto, i: number) {
   return "";
 }
 
-export function GalleryGrid({ photos, cloud }: { photos: GalleryPhoto[]; cloud: string }) {
+type Filter = GalleryCategory | "all" | `project:${string}`;
+
+/**
+ * Applies ?project=<id> from the URL (the homepage project cards link here).
+ * It lives in its own Suspense boundary so the rest of the gallery stays in the prerendered page.
+ */
+function ProjectFromUrl({ albums, onProject }: { albums: GalleryAlbum[]; onProject: (id: string) => void }) {
+  const id = useSearchParams().get("project");
+  useEffect(() => {
+    if (id && albums.some((a) => a.id === id)) onProject(id);
+  }, [id, albums, onProject]);
+  return null;
+}
+
+export function GalleryGrid({ photos, albums = [], cloud }: { photos: GalleryPhoto[]; albums?: GalleryAlbum[]; cloud: string }) {
   const { t, rtl } = useI18n();
   const g = t.gallery;
-  const [filter, setFilter] = useState<GalleryCategory | "all">("all");
+  const [filter, setFilterState] = useState<Filter>("all");
   const [visible, setVisible] = useState(PAGE);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  // Keeps the address bar in step, so a project's tab can be shared or bookmarked.
+  const setFilter = useCallback((f: Filter) => {
+    setFilterState(f);
+    const url = new URL(window.location.href);
+    if (f.startsWith("project:")) url.searchParams.set("project", f.slice(8));
+    else url.searchParams.delete("project");
+    window.history.replaceState(null, "", url);
+  }, []);
+  const openProject = useCallback((id: string) => {
+    setFilterState(`project:${id}`);
+    setVisible(PAGE);
+    barRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
   const [open, setOpen] = useState<number | null>(null);
 
   // Images come straight from Cloudinary at the exact width each screen needs, as WebP/AVIF.
   const loader = useCallback<ImageLoader>(({ src, width }) => cloudinaryUrl(cloud, src, width), [cloud]);
   const titles = t.programs.items.map((p) => p.title);
+  const select = (f: Filter) => {
+    setFilter(f);
+    setVisible(PAGE);
+  };
   const label = (c: GalleryCategory) => categoryLabel(c, titles, g.other);
 
+  // Gallery photos plus every project's photos (a project cover may already be in the gallery).
+  const everything = useMemo(() => {
+    const seen = new Set(photos.map((p) => p.id));
+    const extra = albums.flatMap((a) => a.photos).filter((p) => !seen.has(p.id) && (seen.add(p.id), true));
+    return [...photos, ...extra];
+  }, [photos, albums]);
   // Only offer filters for categories that actually have photos.
-  const usedCategories = useMemo(() => galleryCategories.filter((c) => photos.some((p) => p.category === c)), [photos]);
-  const filtered = useMemo(() => (filter === "all" ? photos : photos.filter((p) => p.category === filter)), [photos, filter]);
+  const usedCategories = useMemo(() => galleryCategories.filter((c) => everything.some((p) => p.category === c)), [everything]);
+  const album = filter.startsWith("project:") ? albums.find((a) => a.id === filter.slice(8)) : undefined;
+  const filtered = useMemo(
+    () => (album ? album.photos : filter === "all" || filter.startsWith("project:") ? everything : everything.filter((p) => p.category === filter)),
+    [album, everything, filter],
+  );
   const shown = filtered.slice(0, visible);
 
-  if (photos.length === 0) {
+  if (everything.length === 0) {
     return (
       <div className="mx-auto flex max-w-lg animate-fade-up flex-col items-center rounded-[2rem] bg-white px-8 py-16 text-center ring-1 ring-ink/5">
         <span className="flex h-16 w-16 animate-float items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
@@ -58,40 +103,34 @@ export function GalleryGrid({ photos, cloud }: { photos: GalleryPhoto[]; cloud: 
 
   return (
     <>
-      <div className="mb-8 flex animate-fade-up flex-wrap items-center justify-between gap-4 [animation-delay:150ms]">
-        {usedCategories.length > 1 ? (
-          <div className="flex flex-wrap gap-2">
-            {(["all", ...usedCategories] as const).map((c) => {
-              const active = filter === c;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    setFilter(c);
-                    setVisible(PAGE);
-                  }}
-                  className={`relative rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                    active ? "text-white" : "bg-white text-ink/70 ring-1 ring-ink/10 hover:text-brand-700 hover:ring-brand-200"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="gallery-filter"
-                      className="absolute inset-0 rounded-full bg-brand-600 shadow-lg shadow-brand-600/25"
-                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    />
-                  )}
-                  <span className="relative">{c === "all" ? g.all : label(c)}</span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <span />
+      <Suspense fallback={null}>
+        <ProjectFromUrl albums={albums} onProject={openProject} />
+      </Suspense>
+      <div ref={barRef} className="mb-8 animate-fade-up scroll-mt-28 [animation-delay:150ms]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {usedCategories.length > 1 || albums.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {(["all", ...(usedCategories.length > 1 ? usedCategories : [])] as const).map((c) => (
+                <FilterChip key={c} active={filter === c} onClick={() => select(c)}>
+                  {c === "all" ? g.all : label(c)}
+                </FilterChip>
+              ))}
+              {albums.map((a) => (
+                <FilterChip key={a.id} active={filter === `project:${a.id}`} onClick={() => select(`project:${a.id}`)}>
+                  {a.title}
+                </FilterChip>
+              ))}
+            </div>
+          ) : (
+            <span />
+          )}
+          <p className="text-sm font-medium text-muted">{fmt(g.photos, { count: filtered.length })}</p>
+        </div>
+        {album && (
+          <h2 className="mt-5 font-display text-2xl font-semibold tracking-tight rtl:leading-[1.3]">
+            {fmt(g.projectPhotos, { project: album.title })}
+          </h2>
         )}
-        <p className="text-sm font-medium text-muted">{fmt(g.photos, { count: filtered.length })}</p>
       </div>
 
       <motion.ul
@@ -172,6 +211,30 @@ export function GalleryGrid({ photos, cloud }: { photos: GalleryPhoto[]; cloud: 
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={`relative max-w-full rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+        active ? "text-white" : "bg-white text-ink/70 ring-1 ring-ink/10 hover:text-brand-700 hover:ring-brand-200"
+      }`}
+    >
+      {active && (
+        <motion.span
+          layoutId="gallery-filter"
+          className="absolute inset-0 rounded-full bg-brand-600 shadow-lg shadow-brand-600/25"
+          transition={{ type: "spring", stiffness: 400, damping: 32 }}
+        />
+      )}
+      <span className="relative flex min-w-0 items-center">
+        <span className="truncate">{children}</span>
+      </span>
+    </button>
   );
 }
 

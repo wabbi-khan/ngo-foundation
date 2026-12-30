@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
-import Image, { type ImageLoader } from "next/image";
+import { type ImageLoader } from "next/image";
+import { LoadingImage } from "./LoadingImage";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fmt } from "@/i18n/config";
@@ -62,14 +63,14 @@ export function ProgramsGrid({ programs, cloud }: { programs: Program[]; cloud: 
                     <Icon size={72} strokeWidth={0.9} className="text-brand-700/35" />
                   </span>
                   {showImage && (
-                    <Image
+                    <LoadingImage
                       loader={loader}
                       src={p.image!.id}
                       alt={text.title}
                       fill
                       sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
                       onError={() => setBroken((b) => [...b, p.image!.id])}
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="object-cover group-hover:scale-105"
                     />
                   )}
                   <span className="absolute inset-0 bg-gradient-to-t from-brand-900/45 via-transparent to-transparent" />
@@ -228,7 +229,7 @@ function ProgramSheet({
             <Icon size={120} strokeWidth={0.8} className="text-brand-700/30" />
           </span>
           {showImage && p.image && (
-            <Image
+            <LoadingImage
               loader={loader}
               src={p.image.id}
               alt={text.title}

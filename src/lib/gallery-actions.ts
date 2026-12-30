@@ -15,7 +15,7 @@ import { GALLERY_FOLDER, GALLERY_TAG, isCategory } from "./gallery-shared";
 import { readProgramsFile } from "./programs";
 import { PROGRAM_FOLDER, PROGRAM_TAG } from "./programs-shared";
 import { readProjectsFile } from "./projects";
-import { PROJECT_FOLDER, PROJECT_TAG } from "./projects-shared";
+import { PROJECT_FOLDER, PROJECT_TAG, projectAlbum } from "./projects-shared";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 const fail = (e: unknown): { ok: false; error: string } => ({
@@ -74,7 +74,8 @@ export async function deleteGalleryPhoto(idToken: string, publicId: string): Pro
     if (!tags?.includes(GALLERY_TAG)) throw new Error("That photo is not part of the gallery.");
     // A photo still used by a project or program only leaves the gallery; otherwise it is deleted.
     const usedByProject =
-      tags.includes(PROJECT_TAG) && Boolean((await readProjectsFile())?.some((p) => p.image?.id === publicId));
+      tags.includes(PROJECT_TAG) &&
+      Boolean((await readProjectsFile())?.some((p) => projectAlbum(p).some((ph) => ph.id === publicId)));
     const usedByProgram =
       tags.includes(PROGRAM_TAG) && Boolean((await readProgramsFile())?.some((p) => p.image?.id === publicId));
     if (usedByProject || usedByProgram) await removeImageTag(publicId, GALLERY_TAG);

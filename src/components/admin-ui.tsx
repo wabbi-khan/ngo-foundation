@@ -4,11 +4,13 @@
 import {
   Droplets,
   HeartHandshake,
+  ImageOff,
   ImagePlus,
   Landmark,
   School,
   Stethoscope,
   Wheat,
+  X,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { ProgramIcon } from "@/lib/site";
@@ -236,6 +238,111 @@ export function PhotoPicker({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/** One tile in the multi-photo picker: a saved photo (Cloudinary URL) or a newly chosen file (preview URL). */
+export type PhotoTile = { key: string; src: string; isNew: boolean };
+
+/** Several photos at once: drag & drop or choose many, see them as a grid, remove any. */
+export function MultiPhotoPicker({
+  tiles,
+  max,
+  busy,
+  onAdd,
+  onRemove,
+}: {
+  tiles: PhotoTile[];
+  max: number;
+  busy: boolean;
+  onAdd: (files: File[]) => void;
+  onRemove: (key: string) => void;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [drag, setDrag] = useState(false);
+  const [failed, setFailed] = useState<string[]>([]);
+  const room = max - tiles.length;
+  const add = (list: FileList | null | undefined) => {
+    const files = [...(list ?? [])].filter((f) => f.type.startsWith("image/")).slice(0, Math.max(0, room));
+    if (files.length) onAdd(files);
+  };
+
+  return (
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (!busy && room > 0) setDrag(true);
+      }}
+      onDragLeave={() => setDrag(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDrag(false);
+        if (!busy) add(e.dataTransfer.files);
+      }}
+      className={`rounded-2xl p-3 ring-2 transition ${drag ? "bg-brand-50 ring-brand-500" : "bg-cream ring-transparent"}`}
+    >
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+        {tiles.map((t) => (
+          <li key={t.key} className="group relative aspect-square overflow-hidden rounded-xl bg-brand-50 ring-1 ring-ink/5">
+            {failed.includes(t.src) ? (
+              <span className="absolute inset-0 flex items-center justify-center text-brand-300">
+                <ImageOff size={22} />
+              </span>
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element -- admin preview, straight from Cloudinary or the chosen file
+              <img
+                src={t.src}
+                alt=""
+                onError={() => setFailed((f) => [...f, t.src])}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            )}
+            {t.isNew && (
+              <span className="absolute start-1.5 top-1.5 rounded-full bg-gold-400 px-1.5 py-0.5 text-[10px] font-bold text-brand-900">
+                New
+              </span>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onRemove(t.key)}
+              aria-label="Remove this photo"
+              title="Remove this photo"
+              className="absolute end-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-rose-600 shadow transition hover:bg-white disabled:opacity-40"
+            >
+              <X size={15} />
+            </button>
+          </li>
+        ))}
+        {room > 0 && (
+          <li>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => inputRef.current?.click()}
+              className="flex aspect-square w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-brand-200 bg-white px-2 text-center text-xs font-semibold text-brand-700 transition hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
+            >
+              <ImagePlus size={22} />
+              Add photos
+            </button>
+          </li>
+        )}
+      </ul>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          add(e.target.files);
+          e.target.value = "";
+        }}
+      />
+      <p className="mt-2 text-xs text-muted">
+        {tiles.length} / {max} photos. Drop several at once or click “Add photos”. Each is converted to WebP when you save.
+      </p>
     </div>
   );
 }

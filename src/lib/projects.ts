@@ -16,6 +16,7 @@ export function sampleProjectList(): Project[] {
     status: p.status,
     year: p.year,
     category: p.icon,
+    photos: [],
     en: { ...en.projects.items[i], description: "" },
     ar: { ...ar.projects.items[i], description: "" },
   }));

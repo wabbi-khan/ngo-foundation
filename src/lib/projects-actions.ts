@@ -4,8 +4,8 @@ import { updateTag } from "next/cache";
 import { requireAdmin } from "./admin-auth";
 import { ALLOWED_FORMATS, cleanContext, cloudinaryConfig, releaseImage, sign, writeJsonFile } from "./cloudinary-server";
 import { GALLERY_TAG, isCategory } from "./gallery-shared";
-import { PROJECTS_FILE } from "./projects";
-import { cleanProject, MAX_PROJECTS, PROJECT_FOLDER, PROJECT_TAG, type Project } from "./projects-shared";
+import { PROJECTS_FILE, readProjectsFile } from "./projects";
+import { cleanProject, MAX_PROJECT_PHOTOS, MAX_PROJECTS, PROJECT_FOLDER, PROJECT_TAG, projectAlbum, type Project } from "./projects-shared";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 const fail = (e: unknown): { ok: false; error: string } => ({
@@ -13,7 +13,7 @@ const fail = (e: unknown): { ok: false; error: string } => ({
   error: e instanceof Error ? e.message : "Something went wrong.",
 });
 
-/** Signs the upload of a project's cover photo. It can also go into the gallery in the same step. */
+/** Signs the upload of a project photo (cover or extra). A cover can also go into the gallery in the same step. */
 export async function signProjectUpload(
   idToken: string,
   meta: { addToGallery: boolean; caption: string; category: string; district: string },
@@ -64,12 +64,24 @@ export async function saveProjects(idToken: string, list: unknown): Promise<Resu
 
 /** Removes a project's cover photo. If it is also in the gallery, it stays there. */
 export async function deleteProjectImage(idToken: string, publicId: string): Promise<Result<null>> {
+  return deleteProjectImages(idToken, [publicId]);
+}
+
+/**
+ * Removes photos that no project uses any more (a deleted project, or photos taken out in the editor).
+ * A photo that is also in the gallery stays there; any other is deleted from Cloudinary.
+ */
+export async function deleteProjectImages(idToken: string, publicIds: unknown): Promise<Result<null>> {
   try {
     await requireAdmin(idToken);
-    if (typeof publicId !== "string" || !new RegExp(`^${PROJECT_FOLDER}/[\\w-]+$`).test(publicId)) {
-      throw new Error("That photo does not belong to a project.");
+    const idPattern = new RegExp(`^${PROJECT_FOLDER}/[\\w-]+$`);
+    if (!Array.isArray(publicIds) || publicIds.length > MAX_PROJECT_PHOTOS + 1 || !publicIds.every((id) => typeof id === "string" && idPattern.test(id))) {
+      throw new Error("Those photos do not belong to a project.");
     }
-    await releaseImage(publicId, PROJECT_TAG, GALLERY_TAG);
+    // Never delete a photo another project still uses.
+    const inUse = new Set((await readProjectsFile())?.flatMap((p) => projectAlbum(p).map((ph) => ph.id)) ?? []);
+    for (const id of publicIds as string[]) if (!inUse.has(id)) await releaseImage(id, PROJECT_TAG, GALLERY_TAG);
+    updateTag("gallery");
     return { ok: true, data: null };
   } catch (e) {
     return fail(e);
